@@ -26,6 +26,7 @@
     <module>infrastructure/api-gateway</module>
     <module>services/client-service</module>
     <module>services/fleet-service</module>
+    <module>services/shipment-service</module>
   </modules>
 
   <properties>
