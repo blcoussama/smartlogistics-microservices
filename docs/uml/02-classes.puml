@@ -1,0 +1,157 @@
+@startuml classes
+!pragma layout smetana
+!include _style.iuml
+title SmartLogistics — diagramme de classes du domaine (une base par microservice)
+hide empty methods
+
+package "client-service (clients_db)" {
+  class Client {
+    id : Long
+    code : String  <<CL-0001>>
+    companyName : String
+    contactName : String
+    email : String  <<unique>>
+    phone : String
+    city : String
+    active : boolean
+  }
+}
+
+package "fleet-service (fleet_db)" {
+  enum VehicleType {
+    VAN
+    TRUCK
+    SEMI_TRAILER
+  }
+  enum VehicleStatus {
+    AVAILABLE
+    ON_MISSION
+    MAINTENANCE
+  }
+  class Vehicle {
+    id : Long
+    plateNumber : String
+    model : String
+    capacityKg : double
+    homeCity : String
+    currentShipmentId : Long
+    +startMission(shipmentId)
+    +endMission()
+  }
+  class Driver {
+    id : Long
+    firstName, lastName : String
+    licenseNumber : String
+    status : DriverStatus
+    currentShipmentId : Long
+  }
+  Vehicle --> VehicleType
+  Vehicle --> VehicleStatus
+}
+
+package "shipment-service (shipments_db)" {
+  enum ShipmentStatus {
+    CREATED
+    ASSIGNED
+    PICKED_UP
+    IN_TRANSIT
+    DELIVERED
+    CANCELLED
+  }
+  enum City {
+    TANGER, RABAT, CASABLANCA…
+    lat, lng : double
+    +roadDistanceTo(City)
+  }
+  class Shipment {
+    id : Long
+    trackingNumber : String  <<SL-2026-000001>>
+    clientId : Long
+    clientName : String
+    clientVerified : boolean
+    distanceKm : double
+    weightKg : double
+    serviceLevel : STANDARD | EXPRESS
+    priceHt, priceTtc : BigDecimal
+    pricingSource : GRPC | ESTIMATION_LOCALE
+    vehicleId, driverId : Long
+    plannedDeliveryAt, deliveredAt : Instant
+    delayed : boolean
+    +assign(vehicleId, driverId)
+    +changeStatus(target)
+    +markDelayRisk()
+  }
+  class ShipmentHistory {
+    status : ShipmentStatus
+    changedBy : String
+    comment : String
+    occurredAt : Instant
+  }
+  Shipment "1" *-- "1..*" ShipmentHistory : historique
+  Shipment --> ShipmentStatus
+  Shipment --> "origine / destination" City
+}
+
+package "billing-service (billing_db)" {
+  class Tariff {
+    version : String  <<T-2026-01>>
+    baseFee, perKm, perKmLong, perKg
+    expressSurchargePct, tvaRate
+    active : boolean
+  }
+  class Invoice {
+    number : String  <<FAC-2026-000001>>
+    shipmentId : Long  <<unique>>
+    clientId : Long
+    amountHt, tva, amountTtc : BigDecimal
+    status : ISSUED | PAID
+    +markPaid()
+  }
+}
+
+package "notification-service (notifications_db)" {
+  class Notification {
+    messageId : String  <<unique>>
+    category : String
+    recipient : String
+    subject, body : String
+    status : SENT | FAILED
+  }
+}
+
+package "tracking-service (MongoDB + state stores Kafka Streams)" {
+  class PositionDocument <<document>> {
+    shipmentId, vehicleId : Long
+    lat, lng, speedKmh : double
+    remainingKm : double
+    estimatedArrival : Instant
+    delayRisk : boolean
+  }
+  class LiveStatus <<KTable live-status>> {
+    shipmentId : Long
+    position, ETA, delayMinutes
+  }
+}
+
+package "report-service (reports_db)" {
+  class ShipmentFact <<modèle de lecture>> {
+    shipmentId : Long
+    status, route, priceTtc
+    createdAt, deliveredAt
+  }
+  class DailyReport {
+    day : LocalDate
+    created, delivered, onTime : int
+    onTimeRate, revenueTtc
+    csvFile : String
+  }
+}
+
+Shipment ..> Client : clientId\n(référence par identifiant, Feign)
+Shipment ..> Vehicle : vehicleId
+Shipment ..> Driver : driverId
+Invoice ..> Shipment : shipmentId\n(événement Kafka)
+PositionDocument ..> Shipment : shipmentId
+ShipmentFact ..> Shipment : projection\nshipment.events
+Notification ..> Shipment : trackingNumber
+@enduml

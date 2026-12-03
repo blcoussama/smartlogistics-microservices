@@ -1,0 +1,16 @@
+@startuml etats
+!pragma layout smetana
+!include _style.iuml
+title Machine à états d'une expédition (entité Shipment)
+[*] --> CREATED : création\n(client, répartiteur)
+CREATED --> ASSIGNED : affectation véhicule + chauffeur\n(disponibilité et capacité vérifiées par Feign)
+ASSIGNED --> ASSIGNED : réaffectation
+ASSIGNED --> PICKED_UP : enlèvement (chauffeur)
+PICKED_UP --> IN_TRANSIT : départ (chauffeur)
+IN_TRANSIT --> DELIVERED : livraison (chauffeur)
+CREATED --> CANCELLED : annulation\n(client, répartiteur)
+ASSIGNED --> CANCELLED : annulation
+DELIVERED --> [*]
+CANCELLED --> [*]
+note right of IN_TRANSIT : positions GPS → ETA ;\nalerte Kafka Streams si retard\n(attribut delayed)
+@enduml
