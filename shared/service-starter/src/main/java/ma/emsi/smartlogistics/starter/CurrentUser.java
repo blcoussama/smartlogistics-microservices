@@ -35,6 +35,11 @@ public final class CurrentUser {
         return longClaim("driver_id");
     }
 
+    /** Adresse e-mail du compte (claim standard {@code email} du jeton Keycloak). */
+    public static Optional<String> email() {
+        return token().map(t -> t.getToken().getClaimAsString("email"));
+    }
+
     public static Optional<String> bearer() {
         return token().map(t -> "Bearer " + t.getToken().getTokenValue());
     }
