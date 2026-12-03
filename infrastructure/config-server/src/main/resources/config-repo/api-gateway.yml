@@ -1,0 +1,128 @@
+# Routes de la Gateway : chaque route cible un service découvert dans Eureka (lb://), protégée par un circuit breaker.
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 20s
+          default-filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 30
+                redis-rate-limiter.burstCapacity: 60
+                redis-rate-limiter.requestedTokens: 1
+                key-resolver: "#{@userKeyResolver}"
+          routes:
+            - id: client-service
+              uri: lb://client-service
+              predicates: [ "Path=/api/clients/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: clientService, fallbackUri: "forward:/fallback/client-service" }
+            - id: fleet-service
+              uri: lb://fleet-service
+              predicates: [ "Path=/api/fleet/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: fleetService, fallbackUri: "forward:/fallback/fleet-service" }
+            - id: shipment-service
+              uri: lb://shipment-service
+              predicates: [ "Path=/api/shipments/**,/graphql,/graphiql/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: shipmentService, fallbackUri: "forward:/fallback/shipment-service" }
+            - id: tracking-service
+              uri: lb://tracking-service
+              predicates: [ "Path=/api/tracking/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: trackingService, fallbackUri: "forward:/fallback/tracking-service" }
+            - id: tracking-websocket
+              uri: lb:ws://tracking-service
+              predicates: [ "Path=/ws/**" ]
+            - id: billing-service
+              uri: lb://billing-service
+              predicates: [ "Path=/api/billing/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: billingService, fallbackUri: "forward:/fallback/billing-service" }
+            - id: notification-service
+              uri: lb://notification-service
+              predicates: [ "Path=/api/notifications/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: notificationService, fallbackUri: "forward:/fallback/notification-service" }
+            - id: report-service
+              uri: lb://report-service
+              predicates: [ "Path=/api/reports/**" ]
+              filters:
+                - name: CircuitBreaker
+                  args: { name: reportService, fallbackUri: "forward:/fallback/report-service" }
+            # Documentation OpenAPI de chaque service, agrégée dans le Swagger UI de la Gateway.
+            - id: docs-client-service
+              uri: lb://client-service
+              predicates: [ "Path=/docs/client-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-fleet-service
+              uri: lb://fleet-service
+              predicates: [ "Path=/docs/fleet-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-shipment-service
+              uri: lb://shipment-service
+              predicates: [ "Path=/docs/shipment-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-tracking-service
+              uri: lb://tracking-service
+              predicates: [ "Path=/docs/tracking-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-billing-service
+              uri: lb://billing-service
+              predicates: [ "Path=/docs/billing-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-notification-service
+              uri: lb://notification-service
+              predicates: [ "Path=/docs/notification-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+            - id: docs-report-service
+              uri: lb://report-service
+              predicates: [ "Path=/docs/report-service/v3/api-docs" ]
+              filters: [ "SetPath=/v3/api-docs" ]
+
+# Le circuit breaker de la Gateway laisse 10 s aux services (la création d'une expédition enchaîne Feign + gRPC).
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: client-service
+        url: /docs/client-service/v3/api-docs
+      - name: fleet-service
+        url: /docs/fleet-service/v3/api-docs
+      - name: shipment-service
+        url: /docs/shipment-service/v3/api-docs
+      - name: tracking-service
+        url: /docs/tracking-service/v3/api-docs
+      - name: billing-service
+        url: /docs/billing-service/v3/api-docs
+      - name: notification-service
+        url: /docs/notification-service/v3/api-docs
+      - name: report-service
+        url: /docs/report-service/v3/api-docs
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:4200}

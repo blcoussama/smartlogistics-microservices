@@ -1,0 +1,4 @@
+ma.emsi.smartlogistics.starter.SecurityAutoConfiguration
+ma.emsi.smartlogistics.starter.FeignAuthRelayAutoConfiguration
+ma.emsi.smartlogistics.starter.OpenApiAutoConfiguration
+ma.emsi.smartlogistics.starter.WebAutoConfiguration
