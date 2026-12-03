@@ -36,6 +36,10 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+    distribution:
+      # Histogrammes de latence (p95/p99 calculés par Prometheus) pour les requêtes HTTP entrantes.
+      percentiles-histogram:
+        http.server.requests: true
 
 spring:
   jpa:
