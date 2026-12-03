@@ -1,44 +1,56 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { ApiService, errorMessage } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 import { City, Client, Quote } from '../core/models';
+import { FieldError } from '../shared/field-error';
+
+/** Validateur de groupe : villes de départ et d'arrivée différentes. */
+const differentCities: ValidatorFn = (g: AbstractControl): ValidationErrors | null =>
+  g.get('originCity')?.value && g.get('originCity')?.value === g.get('destinationCity')?.value ? { sameCity: true } : null;
+
+/** Validateur de champ : date facultative, mais dans le futur si elle est renseignée. */
+const futureOrEmpty: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
+  c.value && new Date(c.value).getTime() <= Date.now() ? { future: true } : null;
 
 @Component({
   selector: 'app-shipment-new',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DecimalPipe, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, DecimalPipe, DatePipe, FieldError],
   template: `
     <header class="page-head"><div><a routerLink="/shipments" class="back">← Expéditions</a><h1>Nouvelle expédition</h1></div></header>
     <div class="grid-2">
-      <form class="card form" (ngSubmit)="create()">
+      <form class="card form" [formGroup]="form" (ngSubmit)="create()">
         @if (auth.isManager()) {
           <label>Client
-            <select name="clientId" [(ngModel)]="form.clientId" required>
+            <select formControlName="clientId">
               <option [ngValue]="null" disabled>Choisir un client…</option>
               @for (c of clients(); track c.id) { <option [ngValue]="c.id">{{ c.code }} — {{ c.companyName }} ({{ c.city }})</option> }
-            </select></label>
+            </select><app-field-error [control]="form.controls.clientId" /></label>
         } @else {
           <p class="muted">Expédition au nom de <strong>{{ myCompany() }}</strong></p>
         }
         <div class="row">
-          <label>Départ<select name="origin" [(ngModel)]="form.originCity" (change)="quote.set(null)" required>
+          <label>Départ<select formControlName="originCity">
             @for (c of cities(); track c.code) { <option [value]="c.code">{{ c.label }}</option> }</select></label>
-          <label>Arrivée<select name="destination" [(ngModel)]="form.destinationCity" (change)="quote.set(null)" required>
+          <label>Arrivée<select formControlName="destinationCity">
             @for (c of cities(); track c.code) { <option [value]="c.code">{{ c.label }}</option> }</select></label>
         </div>
+        @if (form.errors?.['sameCity']) { <small class="field-error">Le départ et l'arrivée doivent être différents</small> }
         <div class="row">
-          <label>Poids (kg)<input name="weight" type="number" min="0.1" step="0.1" [(ngModel)]="form.weightKg" (change)="quote.set(null)" required /></label>
-          <label>Service<select name="level" [(ngModel)]="form.serviceLevel" (change)="quote.set(null)">
+          <label>Poids (kg)<input type="number" step="0.1" formControlName="weightKg" /><app-field-error [control]="form.controls.weightKg" /></label>
+          <label>Service<select formControlName="serviceLevel">
             <option value="STANDARD">Standard (J+1)</option><option value="EXPRESS">Express (+45 %)</option></select></label>
         </div>
-        <label>Description de la marchandise<input name="description" maxlength="255" [(ngModel)]="form.description" placeholder="ex. 12 palettes de carreaux" /></label>
-        <label>Livraison souhaitée (facultatif)<input name="due" type="datetime-local" [(ngModel)]="form.requestedDeliveryAt" /></label>
+        <label>Description de la marchandise<input formControlName="description" placeholder="ex. 12 palettes de carreaux" />
+          <app-field-error [control]="form.controls.description" /></label>
+        <label>Livraison souhaitée (facultatif)<input type="datetime-local" formControlName="requestedDeliveryAt" />
+          <app-field-error [control]="form.controls.requestedDeliveryAt" /></label>
         @if (error()) { <p class="error">{{ error() }}</p> }
         <div class="actions">
-          <button type="button" class="ghost" (click)="computeQuote()">Calculer le prix</button>
-          <button type="submit" [disabled]="busy()">Créer l'expédition</button>
+          <button type="button" class="ghost" (click)="computeQuote()" [disabled]="routeInvalid()">Calculer le prix</button>
+          <button type="submit" [disabled]="form.invalid || busy()">Créer l'expédition</button>
         </div>
       </form>
       <div class="card">
@@ -58,11 +70,13 @@ import { City, Client, Quote } from '../core/models';
     </div>
   `,
   styles: [`.quote div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
-    .quote .total strong { font-size: 20px; color: var(--brand); } .small { font-size: 12px; margin-top: 12px; }`],
+    .quote .total strong { font-size: 20px; color: var(--brand); } .small { font-size: 12px; margin-top: 12px; }
+    .field-error { color: #b91c1c; font-weight: 500; font-size: 12px; }`],
 })
 export class ShipmentNew implements OnInit {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly fb = inject(FormBuilder);
   protected readonly auth = inject(AuthService);
   protected readonly cities = signal<City[]>([]);
   protected readonly clients = signal<Client[]>([]);
@@ -70,26 +84,44 @@ export class ShipmentNew implements OnInit {
   protected readonly quote = signal<Quote | null>(null);
   protected readonly error = signal('');
   protected readonly busy = signal(false);
-  protected form = { clientId: null as number | null, originCity: 'TANGER', destinationCity: 'CASABLANCA', weightKg: 250,
-    serviceLevel: 'STANDARD', description: '', requestedDeliveryAt: '' };
+
+  protected readonly form = this.fb.group({
+    clientId: this.fb.control<number | null>(null, this.auth.isManager() ? Validators.required : []),
+    originCity: this.fb.nonNullable.control('TANGER', Validators.required),
+    destinationCity: this.fb.nonNullable.control('CASABLANCA', Validators.required),
+    weightKg: this.fb.nonNullable.control(250, [Validators.required, Validators.min(0.1), Validators.max(25000)]),
+    serviceLevel: this.fb.nonNullable.control<'STANDARD' | 'EXPRESS'>('STANDARD'),
+    description: this.fb.nonNullable.control('', Validators.maxLength(255)),
+    requestedDeliveryAt: this.fb.nonNullable.control('', futureOrEmpty),
+  }, { validators: differentCities });
 
   ngOnInit(): void {
     this.api.cities().subscribe((c) => this.cities.set(c));
     if (this.auth.isManager()) this.api.clients().subscribe((p) => this.clients.set(p.content.filter((c) => c.active)));
     else this.api.myClient().subscribe((c) => this.myCompany.set(c.companyName));
+    // Tout changement du trajet, du poids ou du service invalide le devis affiché.
+    this.form.valueChanges.subscribe(() => this.quote.set(null));
+  }
+
+  protected routeInvalid(): boolean {
+    const c = this.form.controls;
+    return !!this.form.errors?.['sameCity'] || c.weightKg.invalid;
   }
 
   computeQuote(): void {
     this.error.set('');
-    this.api.quote({ originCity: this.form.originCity, destinationCity: this.form.destinationCity, weightKg: this.form.weightKg,
-      serviceLevel: this.form.serviceLevel }).subscribe({ next: (q) => this.quote.set(q), error: (e) => this.error.set(errorMessage(e)) });
+    const v = this.form.getRawValue();
+    this.api.quote({ originCity: v.originCity, destinationCity: v.destinationCity, weightKg: v.weightKg, serviceLevel: v.serviceLevel })
+      .subscribe({ next: (q) => this.quote.set(q), error: (e) => this.error.set(errorMessage(e)) });
   }
 
   create(): void {
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     this.error.set('');
     this.busy.set(true);
-    const body = { ...this.form, requestedDeliveryAt: this.form.requestedDeliveryAt ? new Date(this.form.requestedDeliveryAt).toISOString() : null };
-    this.api.createShipment(body).subscribe({
+    const v = this.form.getRawValue();
+    this.api.createShipment({ ...v, description: v.description || null,
+      requestedDeliveryAt: v.requestedDeliveryAt ? new Date(v.requestedDeliveryAt).toISOString() : null }).subscribe({
       next: (s) => this.router.navigate(['/shipments', s.id]),
       error: (e) => { this.error.set(errorMessage(e)); this.busy.set(false); },
     });
