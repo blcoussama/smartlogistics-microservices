@@ -1,0 +1,81 @@
+# Recherche avancée des expéditions (GraphQL) : le client choisit les champs et combine les filtres.
+type Query {
+    shipments(filter: ShipmentFilter, page: Int = 0, size: Int = 20): ShipmentPage!
+    shipment(trackingNumber: String!): Shipment
+    shipmentStats: ShipmentStats!
+}
+
+input ShipmentFilter {
+    status: ShipmentStatus
+    originCity: String
+    destinationCity: String
+    delayed: Boolean
+    clientId: ID
+    text: String
+    createdFrom: String
+    createdTo: String
+}
+
+type ShipmentPage {
+    content: [Shipment!]!
+    totalElements: Int!
+    totalPages: Int!
+    page: Int!
+}
+
+type Shipment {
+    id: ID!
+    trackingNumber: String
+    clientId: ID!
+    clientName: String!
+    origin: City!
+    destination: City!
+    distanceKm: Float!
+    weightKg: Float!
+    serviceLevel: String!
+    status: ShipmentStatus!
+    vehicleId: ID
+    driverId: ID
+    priceTtc: Float
+    pricingSource: String
+    plannedDeliveryAt: String!
+    deliveredAt: String
+    delayed: Boolean!
+    createdAt: String!
+    history: [HistoryEntry!]!
+}
+
+type City {
+    code: String!
+    label: String!
+    lat: Float!
+    lng: Float!
+}
+
+type HistoryEntry {
+    status: ShipmentStatus!
+    changedBy: String!
+    comment: String
+    occurredAt: String!
+}
+
+type ShipmentStats {
+    total: Int!
+    delayed: Int!
+    deliveredRevenue: Float!
+    byStatus: [StatusCount!]!
+}
+
+type StatusCount {
+    status: String!
+    count: Int!
+}
+
+enum ShipmentStatus {
+    CREATED
+    ASSIGNED
+    PICKED_UP
+    IN_TRANSIT
+    DELIVERED
+    CANCELLED
+}
