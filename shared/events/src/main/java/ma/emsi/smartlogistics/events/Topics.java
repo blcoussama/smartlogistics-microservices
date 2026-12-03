@@ -8,6 +8,8 @@ public final class Topics {
     public static final String TRACKING_POSITIONS = "tracking.positions";
     /** Kafka : alertes calculées par Kafka Streams (risque de retard). */
     public static final String TRACKING_ALERTS = "tracking.alerts";
+    /** Positions enrichies (ETA, retard) calculées par Kafka Streams, pour la carte temps réel et l'historique. */
+    public static final String TRACKING_LIVE = "tracking.live";
     /** RabbitMQ : échange des notifications (topic exchange). */
     public static final String NOTIFICATIONS_EXCHANGE = "notifications";
     /** MQTT : topic des capteurs GPS ({vehicleId} = identifiant du véhicule). */
