@@ -1,0 +1,82 @@
+@startuml architecture
+!pragma layout smetana
+!include _style.iuml
+title SmartLogistics — architecture technique (docker-compose)
+skinparam linetype ortho
+
+actor "Navigateur" as B
+node "frontend (nginx :4200)\nAngular 22" as FE
+node "Keycloak :8180\nOAuth2 / OIDC" as KC
+
+package "Socle Spring Cloud" {
+  component "api-gateway :8080\nSpring Cloud Gateway\nJWT · CORS · rate limit · CB" as GW
+  component "discovery-server :8761\nEureka" as EU
+  component "config-server :8888\nSpring Cloud Config" as CF
+}
+
+package "Microservices métier" {
+  component "client-service :8081" as CL
+  component "fleet-service :8082" as FL
+  component "shipment-service :8083\nFeign · Resilience4J · gRPC client · GraphQL" as SH
+  component "tracking-service :8084\nMQTT · Kafka Streams · WebSocket" as TR
+  component "billing-service :8085\nserveur gRPC :9090 · PDF" as BI
+  component "notification-service :8086\nSpring Cloud Stream" as NO
+  component "report-service :8087\nSpring Batch" as RE
+  component "vehicle-simulator :8088\nboîtiers GPS" as SI
+}
+
+package "Données et messagerie" {
+  database "PostgreSQL\n6 bases + Keycloak" as PG
+  database "MongoDB\npositions" as MG
+  database "Redis\nrate limiting" as RD
+  queue "Kafka (KRaft)\nshipment.events · tracking.*" as KF
+  queue "RabbitMQ\néchange notifications" as RB
+  queue "Mosquitto MQTT\nslg/vehicles/+/gps" as MQ
+}
+
+package "Observabilité" {
+  component "Zipkin\ntraces" as ZK
+  component "Prometheus + Grafana" as PR
+  component "Mailpit (SMTP)" as MP
+  component "Kafka UI" as KU
+}
+
+B --> FE
+B --> KC : connexion (PKCE)
+FE --> GW : REST / GraphQL / WebSocket + JWT
+GW --> EU
+GW --> RD
+GW --> CL
+GW --> FL
+GW --> SH
+GW --> TR
+GW --> BI
+GW --> NO
+GW --> RE
+SH --> CL : Feign
+SH --> FL : Feign
+SH --> BI : gRPC
+SH --> KF
+SH --> RB
+FL --> KF
+BI --> KF
+RE --> KF
+TR --> KF
+NO --> KF
+NO --> RB
+BI --> RB
+SI --> MQ
+TR --> MQ
+SI --> KF
+CL --> PG
+FL --> PG
+SH --> PG
+BI --> PG
+NO --> PG
+RE --> PG
+TR --> MG
+NO --> MP
+KC --> PG
+CF ..> CL : configuration
+EU ..> CL : enregistrement
+@enduml

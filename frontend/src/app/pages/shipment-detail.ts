@@ -32,16 +32,17 @@ const ACTION_LABELS: Partial<Record<ShipmentStatus, string>> = { PICKED_UP: 'Col
       <div class="grid-3-1">
         <div class="card">
           <div class="card-head"><h3>Suivi</h3>
-            @if (live(); as l) { <span class="muted">Dernière position {{ l.timestamp | date:'HH:mm:ss' }} · {{ l.speedKmh | number:'1.0-0' }} km/h</span> }</div>
+            @if (onRoad() && live(); as l) { <span class="muted">Dernière position {{ l.timestamp | date:'HH:mm:ss' }} · {{ l.speedKmh | number:'1.0-0' }} km/h</span> }</div>
           <app-map [markers]="markers()" [lines]="lines()" height="420px" />
-          @if (live(); as l) {
+          @if (onRoad() && live(); as l) {
             <div class="eta" [class.late]="l.delayRisk">
               <div><span>Distance restante</span><strong>{{ l.remainingKm | number:'1.0-0' }} km</strong></div>
               <div><span>Arrivée estimée</span><strong>{{ l.estimatedArrival | date:'dd/MM HH:mm' }}</strong></div>
               <div><span>Livraison prévue</span><strong>{{ l.plannedDeliveryAt | date:'dd/MM HH:mm' }}</strong></div>
               <div><span>{{ l.delayRisk ? 'Retard estimé' : 'Ponctualité' }}</span><strong>{{ l.delayRisk ? '+' + l.delayMinutes + ' min' : 'À l\\'heure' }}</strong></div>
             </div>
-          } @else if (s.status === 'IN_TRANSIT' || s.status === 'PICKED_UP') { <p class="muted">En attente de la première position GPS…</p> }
+          } @else if (onRoad()) { <p class="muted">En attente de la première position GPS…</p> }
+          @else if (s.status === 'DELIVERED') { <p class="muted">Livrée le {{ s.deliveredAt | date:'dd/MM/yyyy à HH:mm' }} — trajet parcouru en bleu.</p> }
         </div>
         <div class="side">
           <div class="card info">
@@ -113,6 +114,8 @@ export class ShipmentDetail implements OnInit, OnDestroy {
   protected vehicleId: number | null = null;
   protected driverId: number | null = null;
 
+  /** Le suivi en direct (position, ETA) n'a de sens que pendant le transport. */
+  protected readonly onRoad = computed(() => { const st = this.s()?.status; return st === 'PICKED_UP' || st === 'IN_TRANSIT'; });
   protected readonly next = computed(() => { const s = this.s(); return s ? NEXT[s.status] : undefined; });
   protected readonly actionLabel = computed(() => ACTION_LABELS[this.next()!] ?? '');
   protected readonly canAdvance = computed(() => this.auth.isManager() || this.auth.hasAny('DRIVER'));
@@ -128,7 +131,7 @@ export class ShipmentDetail implements OnInit, OnDestroy {
       { id: 'd', lat: s.destination.lat, lng: s.destination.lng, label: 'Arrivée : ' + s.destination.label, color: '#10b981', radius: 8 },
     ];
     const l = this.live();
-    if (l) m.push({ id: 'v', lat: l.lat, lng: l.lng, label: `Véhicule #${l.vehicleId} · ${l.speedKmh.toFixed(0)} km/h`, color: l.delayRisk ? '#ef4444' : '#1f6feb', radius: 11 });
+    if (l && this.onRoad()) m.push({ id: 'v', lat: l.lat, lng: l.lng, label: `Véhicule #${l.vehicleId} · ${l.speedKmh.toFixed(0)} km/h`, color: l.delayRisk ? '#ef4444' : '#1f6feb', radius: 11 });
     return m;
   });
   protected readonly lines = computed<MapLine[]>(() => {
