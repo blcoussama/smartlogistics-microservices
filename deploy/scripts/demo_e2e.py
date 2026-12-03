@@ -66,7 +66,7 @@ for i in range(15):
 show("factures (client1)", (st,inv["content"]))
 iid=inv["content"][0]["id"]
 st,pdf=call("GET",f"/api/billing/invoices/{iid}/pdf",T["client1"],raw=True)
-open(OUT+"/facture.pdf","wb").write(pdf if isinstance(pdf,bytes) else b""); print(f"[{st}] PDF facture : {len(pdf)} octets → {OUT}/facture.pdf")
+open(OUT+"/facture.pdf","wb").write(pdf if isinstance(pdf,bytes) else b""); print(f"[{st}] PDF facture : {len(pdf)} octets → facture.pdf")
 time.sleep(3)
 show("véhicule 3 libéré", call("GET","/api/fleet/vehicles/3",T["dispatcher"]), ["status","currentShipmentId"])
 show("notifications (client1)", (lambda r:(r[0],[(n["category"],n["subject"],n["status"]) for n in r[1]["content"]]))(call("GET","/api/notifications",T["client1"])))
