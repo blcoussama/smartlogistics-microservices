@@ -29,6 +29,7 @@
     <module>services/shipment-service</module>
     <module>services/billing-service</module>
     <module>services/notification-service</module>
+    <module>services/tracking-service</module>
   </modules>
 
   <properties>
@@ -42,6 +43,7 @@
     <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
     <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
     <openpdf.version>2.4.1</openpdf.version>
+    <paho.version>1.2.5</paho.version>
   </properties>
 
   <dependencyManagement>
@@ -69,6 +71,11 @@
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
         <version>${springdoc.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.eclipse.paho</groupId>
+        <artifactId>org.eclipse.paho.client.mqttv3</artifactId>
+        <version>${paho.version}</version>
       </dependency>
       <dependency>
         <groupId>com.github.librepdf</groupId>
