@@ -59,14 +59,14 @@ public class InvoicePdfRenderer {
             c.setPadding(6);
             lines.addCell(c);
         }
-        lines.addCell(cell("Transport " + i.getRoute() + "\nExpédition " + i.getTrackingNumber(), normal, Element.ALIGN_LEFT));
+        lines.addCell(cell("Transport " + pdfText(i.getRoute()) + "\nExpédition " + i.getTrackingNumber(), normal, Element.ALIGN_LEFT));
         lines.addCell(cell(String.format(Locale.FRANCE, "%.1f kg", i.getWeightKg()), normal, Element.ALIGN_RIGHT));
         lines.addCell(cell(i.getServiceLevel(), normal, Element.ALIGN_CENTER));
         lines.addCell(cell(money(i.getAmountHt()), normal, Element.ALIGN_RIGHT));
         doc.add(lines);
 
-        PdfPTable totals = new PdfPTable(new float[]{7, 3});
-        totals.setWidthPercentage(50);
+        PdfPTable totals = new PdfPTable(new float[]{5, 4});
+        totals.setWidthPercentage(55);
         totals.setHorizontalAlignment(Element.ALIGN_RIGHT);
         totals.setSpacingBefore(12);
         totals.addCell(cell("Total HT", normal, Element.ALIGN_LEFT));
@@ -86,6 +86,11 @@ public class InvoicePdfRenderer {
         return out.toByteArray();
     }
 
+    /** Les polices standard PDF (WinAnsi) n'ont pas la flèche « → » : remplacée par un tiret demi-cadratin. */
+    static String pdfText(String text) {
+        return text == null ? "" : text.replace("→", "–");
+    }
+
     private static PdfPCell cell(String text, Font font, int align) {
         PdfPCell c = new PdfPCell(new Phrase(text, font));
         c.setHorizontalAlignment(align);
@@ -97,6 +102,7 @@ public class InvoicePdfRenderer {
         NumberFormat f = NumberFormat.getNumberInstance(Locale.FRANCE);
         f.setMinimumFractionDigits(2);
         f.setMaximumFractionDigits(2);
-        return f.format(v) + " MAD";
+        // Java 21 groupe les milliers avec une espace fine insécable, absente de la police Helvetica standard.
+        return f.format(v).replace('\u202F', ' ').replace('\u00A0', ' ') + " MAD";
     }
 }
