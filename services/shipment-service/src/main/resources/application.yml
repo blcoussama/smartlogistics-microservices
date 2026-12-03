@@ -37,6 +37,11 @@ spring:
           address: static://${BILLING_GRPC_HOST:localhost}:${BILLING_GRPC_PORT:9090}
           negotiation-type: plaintext
 
+app:
+  security:
+    # Page GraphiQL publique (outil de démonstration) ; les requêtes /graphql exigent toujours un JWT.
+    public-paths: /graphiql/**,/graphiql
+
 # Résilience des appels inter-services (Resilience4J) : Retry à l'extérieur, circuit breaker à l'intérieur.
 resilience4j:
   circuitbreaker:
