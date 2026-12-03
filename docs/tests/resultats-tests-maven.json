@@ -4,7 +4,7 @@
   "type": "intégration",
   "classe": "BillingFlowIT",
   "test": "deliveredShipmentProducesOneInvoiceAndANotification",
-  "temps_s": 3.76,
+  "temps_s": 6.72,
   "statut": "OK"
  },
  {
@@ -12,7 +12,7 @@
   "type": "intégration",
   "classe": "BillingFlowIT",
   "test": "grpcQuoteUsesTheActiveTariffAndFollowsItsChanges",
-  "temps_s": 1.12,
+  "temps_s": 1.19,
   "statut": "OK"
  },
  {
@@ -20,7 +20,7 @@
   "type": "unitaire",
   "classe": "PricingEngineTest",
   "test": "shortDistanceStandard",
-  "temps_s": 0.14,
+  "temps_s": 0.21,
   "statut": "OK"
  },
  {
@@ -52,7 +52,7 @@
   "type": "intégration",
   "classe": "ClientControllerIT",
   "test": "dispatcherListsSeededClients",
-  "temps_s": 1.29,
+  "temps_s": 3.63,
   "statut": "OK"
  },
  {
@@ -60,7 +60,7 @@
   "type": "intégration",
   "classe": "ClientControllerIT",
   "test": "anonymousRequestIsRejected",
-  "temps_s": 0.04,
+  "temps_s": 0.05,
   "statut": "OK"
  },
  {
@@ -68,7 +68,7 @@
   "type": "intégration",
   "classe": "ClientControllerIT",
   "test": "invalidPayloadReturnsProblemDetailWithFieldErrors",
-  "temps_s": 0.28,
+  "temps_s": 0.24,
   "statut": "OK"
  },
  {
@@ -84,7 +84,7 @@
   "type": "intégration",
   "classe": "ClientControllerIT",
   "test": "adminCreatesClient",
-  "temps_s": 0.25,
+  "temps_s": 0.2,
   "statut": "OK"
  },
  {
@@ -92,7 +92,7 @@
   "type": "unitaire",
   "classe": "ClientServiceTest",
   "test": "createGeneratesSequentialCodeAndLowercasesEmail",
-  "temps_s": 2.8,
+  "temps_s": 3.0,
   "statut": "OK"
  },
  {
@@ -108,7 +108,7 @@
   "type": "unitaire",
   "classe": "ClientServiceTest",
   "test": "deactivateClient",
-  "temps_s": 0.02,
+  "temps_s": 0.01,
   "statut": "OK"
  },
  {
@@ -124,7 +124,7 @@
   "type": "intégration",
   "classe": "FleetKafkaIT",
   "test": "assignmentThenDeliveryUpdatesFleetAvailability",
-  "temps_s": 3.01,
+  "temps_s": 2.98,
   "statut": "OK"
  },
  {
@@ -132,7 +132,7 @@
   "type": "unitaire",
   "classe": "FleetServiceTest",
   "test": "vehicleOnMissionCannotGoToMaintenance",
-  "temps_s": 4.96,
+  "temps_s": 3.5,
   "statut": "OK"
  },
  {
@@ -148,7 +148,7 @@
   "type": "unitaire",
   "classe": "FleetServiceTest",
   "test": "missionStatusCannotBeSetByHand",
-  "temps_s": 0.02,
+  "temps_s": 0.03,
   "statut": "OK"
  },
  {
@@ -156,7 +156,7 @@
   "type": "intégration",
   "classe": "NotificationFlowIT",
   "test": "kafkaDelayAlertIsNotified",
-  "temps_s": 4.3,
+  "temps_s": 2.17,
   "statut": "OK"
  },
  {
@@ -164,7 +164,7 @@
   "type": "intégration",
   "classe": "NotificationFlowIT",
   "test": "invalidMessageEndsInTheDeadLetterQueue",
-  "temps_s": 1.82,
+  "temps_s": 1.73,
   "statut": "OK"
  },
  {
@@ -172,7 +172,7 @@
   "type": "intégration",
   "classe": "NotificationFlowIT",
   "test": "rabbitMessageBecomesARealEmail",
-  "temps_s": 1.04,
+  "temps_s": 1.0,
   "statut": "OK"
  },
  {
@@ -180,7 +180,7 @@
   "type": "unitaire",
   "classe": "NotificationServiceTest",
   "test": "alreadyProcessedMessageIsIgnored",
-  "temps_s": 0.21,
+  "temps_s": 0.25,
   "statut": "OK"
  },
  {
@@ -188,7 +188,7 @@
   "type": "unitaire",
   "classe": "NotificationServiceTest",
   "test": "invalidMessageIsRejectedSoTheBinderCanDeadLetterIt",
-  "temps_s": 0.17,
+  "temps_s": 0.21,
   "statut": "OK"
  },
  {
@@ -204,7 +204,7 @@
   "type": "intégration",
   "classe": "ReportFlowIT",
   "test": "eventsAreProjectedThenTheBatchJobProducesTheDailyReport",
-  "temps_s": 5.55,
+  "temps_s": 3.25,
   "statut": "OK"
  },
  {
@@ -212,7 +212,7 @@
   "type": "unitaire",
   "classe": "PunctualityProcessorTest",
   "test": "classifiesEachShipment",
-  "temps_s": 0.2,
+  "temps_s": 0.23,
   "statut": "OK"
  },
  {
@@ -220,7 +220,7 @@
   "type": "intégration",
   "classe": "ShipmentFlowIT",
   "test": "createAssignAndPublishEvents",
-  "temps_s": 3.63,
+  "temps_s": 3.57,
   "statut": "OK"
  },
  {
@@ -228,7 +228,7 @@
   "type": "intégration",
   "classe": "ShipmentFlowIT",
   "test": "unavailableVehicleIsRefused",
-  "temps_s": 0.19,
+  "temps_s": 0.15,
   "statut": "OK"
  },
  {
@@ -236,7 +236,7 @@
   "type": "intégration",
   "classe": "ShipmentFlowIT",
   "test": "clientServiceDownTriggersRetryThenFallback",
-  "temps_s": 0.74,
+  "temps_s": 0.72,
   "statut": "OK"
  },
  {
@@ -244,7 +244,7 @@
   "type": "intégration",
   "classe": "ShipmentFlowIT",
   "test": "graphQlSearchFiltersByStatus",
-  "temps_s": 0.61,
+  "temps_s": 0.53,
   "statut": "OK"
  },
  {
@@ -260,7 +260,7 @@
   "type": "unitaire",
   "classe": "ShipmentDomainTest",
   "test": "sameOriginAndDestinationIsRejected",
-  "temps_s": 0.17,
+  "temps_s": 0.15,
   "statut": "OK"
  },
  {
@@ -300,7 +300,7 @@
   "type": "intégration",
   "classe": "TrackingFlowIT",
   "test": "gpsOverMqttFlowsToMongoAndRaisesADelayAlert",
-  "temps_s": 4.39,
+  "temps_s": 5.3,
   "statut": "OK"
  },
  {
@@ -332,7 +332,7 @@
   "type": "unitaire",
   "classe": "EtaCalculatorTest",
   "test": "noAlertWhenTheShipmentIsNotOnTheRoad",
-  "temps_s": 0.01,
+  "temps_s": 0.0,
   "statut": "OK"
  },
  {
@@ -340,7 +340,7 @@
   "type": "unitaire",
   "classe": "TrackingTopologyTest",
   "test": "positionsAreEnrichedAndOneAlertIsRaisedPerShipment",
-  "temps_s": 2.6,
+  "temps_s": 2.85,
   "statut": "OK"
  },
  {
@@ -348,7 +348,7 @@
   "type": "unitaire",
   "classe": "TrackingTopologyTest",
   "test": "onTimeShipmentRaisesNoAlert",
-  "temps_s": 0.44,
+  "temps_s": 0.53,
   "statut": "OK"
  },
  {
@@ -356,7 +356,7 @@
   "type": "unitaire",
   "classe": "TripTest",
   "test": "vehicleMovesTowardsTheDestinationThenStops",
-  "temps_s": 0.19,
+  "temps_s": 0.14,
   "statut": "OK"
  },
  {
@@ -364,7 +364,7 @@
   "type": "unitaire",
   "classe": "TripTest",
   "test": "registryFollowsShipmentEvents",
-  "temps_s": 0.2,
+  "temps_s": 0.14,
   "statut": "OK"
  }
 ]
