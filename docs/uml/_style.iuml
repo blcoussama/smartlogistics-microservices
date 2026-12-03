@@ -1,0 +1,24 @@
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam ArrowColor #334155
+skinparam ActorBorderColor #1f6feb
+skinparam UsecaseBorderColor #1f6feb
+skinparam UsecaseBackgroundColor #eef4ff
+skinparam ClassBorderColor #1f6feb
+skinparam ClassBackgroundColor #ffffff
+skinparam ClassHeaderBackgroundColor #eef4ff
+skinparam PackageBorderColor #94a3b8
+skinparam PackageBackgroundColor #f8fafc
+skinparam ParticipantBorderColor #1f6feb
+skinparam ParticipantBackgroundColor #eef4ff
+skinparam SequenceLifeLineBorderColor #94a3b8
+skinparam NoteBackgroundColor #fff7e6
+skinparam NoteBorderColor #f59e0b
+skinparam ComponentBorderColor #1f6feb
+skinparam ComponentBackgroundColor #eef4ff
+skinparam DatabaseBorderColor #10b981
+skinparam DatabaseBackgroundColor #ecfdf5
+skinparam QueueBorderColor #f59e0b
+skinparam QueueBackgroundColor #fffbeb

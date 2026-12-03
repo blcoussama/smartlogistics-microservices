@@ -1,0 +1,1001 @@
+{
+ "collection": "SmartLogistics — API (via la Gateway)",
+ "run": {
+  "stats": {
+   "iterations": {
+    "total": 1,
+    "pending": 0,
+    "failed": 0
+   },
+   "items": {
+    "total": 43,
+    "pending": 0,
+    "failed": 0
+   },
+   "scripts": {
+    "total": 49,
+    "pending": 0,
+    "failed": 0
+   },
+   "prerequests": {
+    "total": 43,
+    "pending": 0,
+    "failed": 0
+   },
+   "requests": {
+    "total": 43,
+    "pending": 0,
+    "failed": 0
+   },
+   "tests": {
+    "total": 43,
+    "pending": 0,
+    "failed": 0
+   },
+   "assertions": {
+    "total": 81,
+    "pending": 0,
+    "failed": 0
+   },
+   "testScripts": {
+    "total": 43,
+    "pending": 0,
+    "failed": 0
+   },
+   "prerequestScripts": {
+    "total": 6,
+    "pending": 0,
+    "failed": 0
+   }
+  },
+  "timings": {
+   "responseAverage": 492.3023255813953,
+   "responseMin": 28,
+   "responseMax": 4620,
+   "responseSd": 819.2406448539027,
+   "dnsAverage": 0,
+   "dnsMin": 0,
+   "dnsMax": 0,
+   "dnsSd": 0,
+   "firstByteAverage": 0,
+   "firstByteMin": 0,
+   "firstByteMax": 0,
+   "firstByteSd": 0,
+   "started": 1796309092257,
+   "completed": 1796309133201
+  },
+  "executions": [
+   {
+    "item": {
+     "name": "Jeton admin"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 235
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton dispatcher"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 184
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton client1"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 131
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton client2"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 153
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton driver1"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 169
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton driver2"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/realms/smartlogistics/protocol/openid-connect/token"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 174
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "jeton JWT reçu"
+     },
+     {
+      "assertion": "rôles du realm présents"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Sans jeton → 401"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/shipments"
+    },
+    "response": {
+     "code": 401,
+     "status": "Unauthorized",
+     "responseTime": 28
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 401"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Jeton falsifié → 401"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/shipments"
+    },
+    "response": {
+     "code": 401,
+     "status": "Unauthorized",
+     "responseTime": 28
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 401"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Client → liste de tous les clients interdite (403)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/clients"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 1101
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Lister les clients (répartiteur)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/clients"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 862
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "8 clients ou plus"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Mon entreprise (client1)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/clients/me"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 109
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "client1 = Atlas Textiles"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Créer un client (répartiteur)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/clients"
+    },
+    "response": {
+     "code": 201,
+     "status": "Created",
+     "responseTime": 572
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 201"
+     },
+     {
+      "assertion": "code client attribué"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Validation : e-mail invalide → 400 (ProblemDetail)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/clients"
+    },
+    "response": {
+     "code": 400,
+     "status": "Bad Request",
+     "responseTime": 97
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 400"
+     },
+     {
+      "assertion": "erreur sur le champ email"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Véhicules disponibles"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/fleet/vehicles"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 1080
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "au moins un véhicule disponible de 500 kg ou plus"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Chauffeurs disponibles"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/fleet/drivers"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 56
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "au moins un chauffeur disponible"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Statistiques de flotte"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/fleet/stats"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 406
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Villes desservies"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/shipments/cities"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 530
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "12 villes"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Devis (moteur de tarification gRPC)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/quote"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 4620
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "prix calculé par gRPC (billing-service)"
+     },
+     {
+      "assertion": "TTC = HT + TVA"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Créer une expédition (client1)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments"
+    },
+    "response": {
+     "code": 201,
+     "status": "Created",
+     "responseTime": 2632
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 201"
+     },
+     {
+      "assertion": "statut CREATED"
+     },
+     {
+      "assertion": "client vérifié par Feign"
+     },
+     {
+      "assertion": "numéro de suivi"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Un autre client ne peut pas la lire (403)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/shipments/15"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 327
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Machine à états : CREATED → DELIVERED refusé (409)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/status"
+    },
+    "response": {
+     "code": 409,
+     "status": "Conflict",
+     "responseTime": 119
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 409"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Affecter véhicule et chauffeur (répartiteur)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/assign"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 577
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "statut ASSIGNED"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Véhicule passé « en mission » (événement Kafka → fleet-service)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/fleet/vehicles/3"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 66
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "ON_MISSION"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Un chauffeur non affecté ne peut pas la faire avancer (403)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/status"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 62
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403 (ou 200 si driver2 est le chauffeur affecté)"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Enlèvement (PICKED_UP)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/status"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 88
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200 ou déjà enlevée (409)"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Départ (IN_TRANSIT)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/status"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 103
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Recherche GraphQL (expéditions en route)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/graphql"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 1953
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "notre expédition est en route"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Retrouver par numéro de suivi"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/shipments/track/SL-2026-000015"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 109
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "historique de 4 étapes"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Expéditions en route (requête interactive Kafka Streams)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/tracking/live"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 627
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "notre expédition reçoit des positions GPS"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Trajet parcouru (historique MongoDB, client propriétaire)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/tracking/shipments/15/positions"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 325
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "au moins une position"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Livraison (DELIVERED)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/shipments/15/status"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 107
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "date de livraison"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Grille tarifaire active"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/billing/tariff"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 228
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Simulation de prix (répartiteur)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/billing/simulate"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 285
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Facture émise à la livraison (client1)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/billing/invoices"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 138
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "facture de notre expédition"
+     },
+     {
+      "assertion": "numéro FAC-"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Télécharger la facture PDF"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/billing/invoices/4/pdf"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 758
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "application/pdf"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Un autre client ne peut pas la lire (403)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/billing/invoices/4"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 70
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Modifier la grille : réservé à l'ADMIN (403)"
+    },
+    "request": {
+     "method": "PUT",
+     "url": "{{gateway}}/api/billing/tariff"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 78
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Mes notifications (client1)"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/notifications"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 682
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "e-mails de création, affectation, enlèvement, départ, livraison et facture"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Statistiques d'envoi"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/notifications/stats"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 108
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "aucun échec SMTP"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Lancer le job du jour (ADMIN)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/reports/daily/run"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 917
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     },
+     {
+      "assertion": "job COMPLETED"
+     },
+     {
+      "assertion": "2 étapes"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Rapports quotidiens"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/reports/daily"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 63
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Historique des exécutions"
+    },
+    "request": {
+     "method": "GET",
+     "url": "{{gateway}}/api/reports/executions"
+    },
+    "response": {
+     "code": 200,
+     "status": "OK",
+     "responseTime": 134
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 200"
+     }
+    ]
+   },
+   {
+    "item": {
+     "name": "Lancer le job : interdit au répartiteur (403)"
+    },
+    "request": {
+     "method": "POST",
+     "url": "{{gateway}}/api/reports/daily/run"
+    },
+    "response": {
+     "code": 403,
+     "status": "Forbidden",
+     "responseTime": 78
+    },
+    "assertions": [
+     {
+      "assertion": "HTTP 403"
+     }
+    ]
+   }
+  ]
+ }
+}

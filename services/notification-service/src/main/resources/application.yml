@@ -1,0 +1,41 @@
+server:
+  port: ${SERVER_PORT:8086}
+spring:
+  application:
+    name: notification-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  # Liaisons Spring Cloud Stream : le code ne connaît que des fonctions, le broker est choisi ici.
+  cloud:
+    function:
+      definition: notify;delayAlert
+    stream:
+      bindings:
+        notify-in-0:
+          destination: notifications
+          group: notification-service
+          binder: rabbit
+          consumer:
+            max-attempts: 3
+            back-off-initial-interval: 500
+        delayAlert-in-0:
+          destination: tracking.alerts
+          group: notification-service
+          binder: kafka
+          consumer:
+            max-attempts: 3
+      rabbit:
+        bindings:
+          notify-in-0:
+            consumer:
+              exchange-type: topic
+              binding-routing-key: '#'
+              # Après 3 échecs, le message part dans la file d'erreurs notifications.notification-service.dlq
+              auto-bind-dlq: true
+              republish-to-dlq: true
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+app:
+  mail:
+    from: "SmartLogistics <no-reply@smartlogistics.example.com>"

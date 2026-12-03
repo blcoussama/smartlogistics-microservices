@@ -1,0 +1,85 @@
+server:
+  port: ${SERVER_PORT:8083}
+spring:
+  application:
+    name: shipment-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  # Réglages propres au code ; les adresses (base, brokers, gRPC) viennent du config-server.
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: shipment-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ma.emsi.smartlogistics.events
+        spring.json.value.default.type: ma.emsi.smartlogistics.events.TrackingAlert
+        spring.json.use.type.headers: false
+  graphql:
+    graphiql:
+      enabled: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            read-timeout: 3000
+  grpc:
+    client:
+      channels:
+        billing:
+          address: static://${BILLING_GRPC_HOST:localhost}:${BILLING_GRPC_PORT:9090}
+          negotiation-type: plaintext
+
+app:
+  security:
+    # Page GraphiQL publique (outil de démonstration) ; les requêtes /graphql exigent toujours un JWT.
+    public-paths: /graphiql/**,/graphiql
+
+# Résilience des appels inter-services (Resilience4J) : Retry à l'extérieur, circuit breaker à l'intérieur.
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 4
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 20s
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true
+        ignore-exceptions:
+          - feign.FeignException$NotFound
+          - ma.emsi.smartlogistics.starter.ResourceNotFoundException
+    instances:
+      clientService:
+        base-config: default
+      fleetService:
+        base-config: default
+      pricingService:
+        base-config: default
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 300ms
+        retry-exceptions:
+          - feign.RetryableException
+          - feign.FeignException$ServiceUnavailable
+          - feign.FeignException$BadGateway
+          - feign.FeignException$GatewayTimeout
+          - feign.FeignException$InternalServerError
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
+    instances:
+      clientService:
+        base-config: default
+      fleetService:
+        base-config: default
