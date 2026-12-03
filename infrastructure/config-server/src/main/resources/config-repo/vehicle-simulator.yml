@@ -1,0 +1,3 @@
+app:
+  openapi:
+    description: Simulateur de boîtiers GPS (MQTT) pour la démonstration
