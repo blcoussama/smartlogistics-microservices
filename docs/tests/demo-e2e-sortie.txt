@@ -1,0 +1,30 @@
+jetons obtenus : ['admin', 'dispatcher', 'client1', 'client2', 'driver1', 'driver2']
+[200] clients (répartiteur): {"totalElements": 9}
+[200] client1 /me: {"id": 1, "companyName": "Atlas Textiles", "email": "contact@atlas-textiles.example.com"}
+[200] devis gRPC (client1): {"originCity": "Tanger", "destinationCity": "Casablanca", "distanceKm": 364.2, "totalHt": 1131.24, "tva": 226.25, "totalTtc": 1357.49, "currency": "MAD", "source": "GRPC", "tariffVersion": "T-2026-01", "estimatedDeliveryAt": "2026-12-04T13:18:00Z"}
+[201] création (client1): {"id": 9, "trackingNumber": "SL-2026-000009", "status": "CREATED", "clientName": "Atlas Textiles", "clientVerified": true, "priceTtc": 1357.49, "pricingSource": "GRPC", "distanceKm": 364.2}
+[200] affectation (répartiteur): {"status": "ASSIGNED", "vehicleId": 3, "driverId": 1}
+[200] véhicule 3 après l'événement Kafka: {"plateNumber": "34567-D-8", "status": "ON_MISSION", "currentShipmentId": 9}
+[403] chauffeur2 tente PICKED_UP sur la livraison du chauffeur1: {"status": 403, "title": "Accès refusé", "detail": "Votre rôle ne permet pas cette action"}
+[200] chauffeur1 PICKED_UP: {"status": "PICKED_UP"}
+[200] chauffeur1 IN_TRANSIT: {"status": "IN_TRANSIT"}
+[403] client2 lit l'expédition de client1: {"status": 403, "title": "Accès refusé", "detail": "Votre rôle ne permet pas cette action"}
+[201] création urgente (répartiteur pour client 2): {"id": 10, "trackingNumber": "SL-2026-000010", "plannedDeliveryAt": "2026-12-03T08:22:48Z", "priceTtc": 2659.21, "pricingSource": "GRPC"}
+[200] affectation 2: {"status": "ASSIGNED"}
+[200] chauffeur2 IN_TRANSIT: {"status": "IN_TRANSIT"}
+… attente des positions GPS simulées (MQTT → Kafka → Kafka Streams)
+[200] suivi live (répartiteur): [{"trackingNumber": "SL-2026-000001", "speedKmh": 86.1, "remainingKm": 207.0, "estimatedArrival": "2026-12-03T10:07:03.060180547Z", "delayMinutes": 0, "delayRisk": false}, {"trackingNumber": "SL-2026-000002", "speedKmh": 81.0, "remainingKm": 63.3, "estimatedArrival": "2026-12-03T08:29:41.061770608Z", "delayMinutes": 0, "delayRisk": false}]
+[200] expédition urgente après l'alerte Kafka Streams: {"trackingNumber": "SL-2026-000010", "delayed": true, "history": [{"status": "CREATED", "changedBy": "dispatcher", "comment": "Expédition créée", "occurredAt": "2026-12-03T07:42:48.797763Z"}, {"status": "ASSIGNED", "changedBy": "dispatcher", "comment": "Véhicule 4, chauffeur 2", "occurredAt": "2026-12-03T07:42:48.884511Z"}, {"status": "PICKED_UP", "changedBy": "driver2", "comment": null, "occurred
+[200] simulateur : trajets: [{"shipmentId": 1, "trackingNumber": "SL-2026-000001", "vehicleId": 8, "route": "Agadir → Marrakech", "totalKm": 254.9, "travelledKm": 51.7, "progressPct": 20, "speedKmh": 86.1, "paused": false, "arrived": false}, {"shipmentId": 2, "trackingNumber": "SL-2026-000002", "vehicleId": 2, "route": "Casablanca → Rabat", "totalKm": 106.5, "travelledKm": 46.8, "progressPct": 44, "speedKmh": 81.0, "paused":
+[200] positions MongoDB (client1, sa propre expédition): 2
+[200] chauffeur1 DELIVERED: {"status": "DELIVERED", "deliveredAt": "2026-12-03T07:42:53.143512268Z", "delayed": false}
+[200] factures (client1): [{"id": 3, "number": "FAC-2026-000003", "shipmentId": 9, "trackingNumber": "SL-2026-000009", "clientId": 1, "clientName": "Atlas Textiles", "route": "Tanger → Casablanca", "weightKg": 250.0, "serviceLevel": "STANDARD", "amountHt": 1131.24, "tva": 226.25, "amountTtc": 1357.49, "currency": "MAD", "status": "ISSUED", "deliveredAt": "2026-12-03T07:42:53.143512Z", "issuedAt": "2026-12-03T07:42:53.17853
+[200] PDF facture : 1610 octets → facture.pdf
+[200] véhicule 3 libéré: {"status": "AVAILABLE", "currentShipmentId": null}
+[200] notifications (client1): [["INVOICE_ISSUED", "Facture FAC-2026-000003 disponible", "SENT"], ["SHIPMENT_DELIVERED", "Expédition SL-2026-000009 : livrée", "SENT"], ["SHIPMENT_IN_TRANSIT", "Expédition SL-2026-000009 : en route", "SENT"], ["SHIPMENT_PICKED_UP", "Expédition SL-2026-000009 : colis enlevé", "SENT"], ["SHIPMENT_ASSIGNED", "Expédition SL-2026-000009 : prise en charge planifiée", "SENT"], ["SHIPMENT_CREATED", "Expé
+[200] notifications (stats): {"total": 37, "sent": 37, "failed": 0, "byCategory": {"DELAY_RISK": 1, "INVOICE_ISSUED": 3, "SHIPMENT_ASSIGNED": 7, "SHIPMENT_CANCELLED": 1, "SHIPMENT_CREATED": 10, "SHIPMENT_DELIVERED": 3, "SHIPMENT_IN_TRANSIT": 6, "SHIPMENT_PICKED_UP": 6}}
+[200] GraphQL via la Gateway: {"data": {"shipments": {"totalElements": 3, "content": [{"trackingNumber": "SL-2026-000010", "clientName": "Fès Céramiques", "delayed": true, "destination": {"label": "Oujda"}}, {"trackingNumber": "SL-2026-000002", "clientName": "Casa Électro Distribution", "delayed": false, "destination": {"label": "Rabat"}}, {"trackingNumber": "SL-2026-000001", "clientName": "Agadir Agrumes", "delayed": false, "
+[200] rapport Spring Batch (admin): {"status": "COMPLETED", "steps": [{"name": "exportShipments", "status": "COMPLETED", "read": 10, "written": 10, "commits": 1}, {"name": "computeKpis", "status": "COMPLETED", "read": 0, "written": 1, "commits": 1}]}
+[200] rapport du jour: [{"day": "2026-12-03", "created": 10, "delivered": 3, "onTime": 3, "onTimeRate": 100.0, "delayed": 1, "cancelled": 1, "revenueTtc": 6286.18, "topRoutes": "Agadir → Marrakech (1), Casablanca → Rabat (1), Fès → Meknès (1)", "csvLines": 10, "generatedAt": "2026-12-03T07:42:56.650659"}]
+[200] stats expéditions: {"total": 10, "byStatus": {"CREATED": 2, "ASSIGNED": 1, "PICKED_UP": 0, "IN_TRANSIT": 3, "DELIVERED": 3, "CANCELLED": 1}, "delayed": 1, "deliveredRevenue": 6286.18, "lastSevenDays": [{"day": "2026-11-27", "count": 0}, {"day": "2026-11-28", "count": 0}, {"day": "2026-11-29", "count": 0}, {"day": "2026-11-30", "count": 0}, {"day": "2026-12-01", "count": 0}, {"day": "2026-12-02", "count": 0}, {"day":
+[200] stats facturation: {"issued": 2, "paid": 1, "outstandingTtc": 3186.82, "paidTtc": 3099.36, "revenueByMonth": [{"month": "2026-12", "totalTtc": 6286.18}]}

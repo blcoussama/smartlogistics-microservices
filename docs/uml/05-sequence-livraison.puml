@@ -1,0 +1,29 @@
+@startuml sequence-livraison
+!include _style.iuml
+title Séquence 3 — Livraison, facturation et reporting (chorégraphie par événements)
+autonumber
+actor "Chauffeur" as R
+participant "API Gateway" as GW
+participant "shipment-service" as SH
+queue "Kafka\nshipment.events" as K
+participant "fleet-service" as FL
+participant "billing-service" as BI
+participant "report-service" as RE
+queue "RabbitMQ\nnotifications" as MQ
+participant "notification-service" as NO
+
+R -> GW : POST /api/shipments/{id}/status {DELIVERED}
+GW -> SH : JWT rôle DRIVER, claim driver_id
+SH -> SH : vérifie que c'est sa livraison,\nmachine à états IN_TRANSIT → DELIVERED,\nretard constaté si livrée après l'heure prévue
+SH --> R : 200
+SH ->> K : SHIPMENT_STATUS_CHANGED (DELIVERED)
+par consommateurs indépendants (groupes Kafka distincts)
+  K ->> FL : endMission → véhicule et chauffeur AVAILABLE
+  K ->> BI : facture FAC-… (idempotente : shipment_id unique)
+  BI ->> MQ : invoice.issued (après commit)
+  MQ ->> NO : e-mail « facture disponible »
+  K ->> RE : upsert du modèle de lecture shipment_facts
+end
+== chaque nuit à 00:05 (ou à la demande de l'administrateur) ==
+RE -> RE : job Spring Batch dailyActivityReport\n1) chunk : lecture JDBC → ponctualité → CSV\n2) tasklet : indicateurs → daily_reports
+@enduml

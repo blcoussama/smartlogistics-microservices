@@ -1,0 +1,17 @@
+== 1. Moteur de tarification gRPC indisponible (billing-service arrêté)
+   avant  : HTTP 200, source=GRPC, TTC=1247.52 (109 ms)
+   arrêt #1: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (49 ms)
+   arrêt #2: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (47 ms)
+   arrêt #3: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (31 ms)
+   arrêt #4: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (26 ms)
+   arrêt #5: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (26 ms)
+   arrêt #6: HTTP 200, source=ESTIMATION_LOCALE, TTC=1500.0, version=provisoire (27 ms)
+   création pendant la panne : HTTP 201, SL-2026-000012, pricingSource=ESTIMATION_LOCALE (72 ms)
+   après redémarrage : HTTP 200, source=GRPC (retour au tarif gRPC)
+== 2. client-service indisponible (Feign + Retry + CircuitBreaker)
+   création : HTTP 201, SL-2026-000013, client='Client n° 3 (non vérifié)', clientVerified=False (7810 ms)
+   GET /api/clients via la Gateway : HTTP 503, titre='Service indisponible', instance=/fallback/client-service (3021 ms)
+   après redémarrage : GET /api/clients → HTTP 200
+== 3. Affectation impossible si fleet-service est arrêté (repli 503 explicite)
+   affectation : HTTP 503, 'Le service flotte ne répond pas : affectation impossible pour le moment, réessayez' (9778 ms)
+   après redémarrage : affectation → HTTP 200, statut=ASSIGNED
