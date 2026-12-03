@@ -1,0 +1,302 @@
+{
+  "realm": "smartlogistics",
+  "displayName": "SmartLogistics",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "fr",
+    "en"
+  ],
+  "defaultLocale": "fr",
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 7200,
+  "ssoSessionMaxLifespan": 36000,
+  "bruteForceProtected": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Administrateur : tout, y compris la grille tarifaire et les rapports"
+      },
+      {
+        "name": "DISPATCHER",
+        "description": "Répartiteur : expéditions, affectations, flotte, suivi"
+      },
+      {
+        "name": "CLIENT",
+        "description": "Client : ses expéditions, ses factures, ses notifications"
+      },
+      {
+        "name": "DRIVER",
+        "description": "Chauffeur : ses livraisons et leurs statuts"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "smartlogistics-web",
+      "name": "SmartLogistics — application Angular",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "rootUrl": "http://localhost:4200",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "client_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "client_id",
+            "claim.name": "client_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        },
+        {
+          "name": "driver_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "driver_id",
+            "claim.name": "driver_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "smartlogistics-postman",
+      "name": "SmartLogistics — tests d'API (Postman / Newman)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "client_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "client_id",
+            "claim.name": "client_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        },
+        {
+          "name": "driver_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "driver_id",
+            "claim.name": "driver_id",
+            "jsonType.label": "long",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Amine",
+      "lastName": "Lahlou",
+      "email": "admin@smartlogistics.example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "dispatcher",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Leïla",
+      "lastName": "Berrada",
+      "email": "dispatch@smartlogistics.example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "dispatcher123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DISPATCHER",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": []
+    },
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Samira",
+      "lastName": "El Idrissi",
+      "email": "contact@atlas-textiles.example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": [],
+      "attributes": {
+        "client_id": [
+          "1"
+        ]
+      }
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Youssef",
+      "lastName": "Benali",
+      "email": "commandes@fes-ceramiques.example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "client123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": [],
+      "attributes": {
+        "client_id": [
+          "2"
+        ]
+      }
+    },
+    {
+      "username": "driver1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Rachid",
+      "lastName": "Amrani",
+      "email": "rachid.amrani@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "driver123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DRIVER",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": [],
+      "attributes": {
+        "driver_id": [
+          "1"
+        ]
+      }
+    },
+    {
+      "username": "driver2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Hicham",
+      "lastName": "Bennani",
+      "email": "hicham.bennani@example.com",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "driver123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "DRIVER",
+        "default-roles-smartlogistics"
+      ],
+      "requiredActions": [],
+      "attributes": {
+        "driver_id": [
+          "2"
+        ]
+      }
+    }
+  ],
+  "components": {
+    "org.keycloak.userprofile.UserProfileProvider": [
+      {
+        "providerId": "declarative-user-profile",
+        "subComponents": {},
+        "config": {
+          "kc.user.profile.config": [
+            "{\"attributes\": [{\"name\": \"username\", \"displayName\": \"${username}\", \"validations\": {\"length\": {\"min\": 3, \"max\": 255}, \"username-prohibited-characters\": {}, \"up-username-not-idn-homograph\": {}}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"email\", \"displayName\": \"${email}\", \"validations\": {\"email\": {}, \"length\": {\"max\": 255}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"firstName\", \"displayName\": \"${firstName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}, {\"name\": \"lastName\", \"displayName\": \"${lastName}\", \"validations\": {\"length\": {\"max\": 255}, \"person-name-prohibited-characters\": {}}, \"required\": {\"roles\": [\"user\"]}, \"permissions\": {\"view\": [\"admin\", \"user\"], \"edit\": [\"admin\", \"user\"]}, \"multivalued\": false}], \"groups\": [{\"name\": \"user-metadata\", \"displayHeader\": \"User metadata\", \"displayDescription\": \"Attributes, which refer to user metadata\"}], \"unmanagedAttributePolicy\": \"ADMIN_EDIT\"}"
+          ]
+        }
+      }
+    ]
+  }
+}

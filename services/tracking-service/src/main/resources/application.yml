@@ -1,0 +1,33 @@
+server:
+  port: ${SERVER_PORT:8084}
+spring:
+  application:
+    name: tracking-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      auto-offset-reset: latest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ma.emsi.smartlogistics.events,ma.emsi.smartlogistics.tracking.streams
+        spring.json.value.default.type: ma.emsi.smartlogistics.tracking.streams.LiveStatus
+        spring.json.use.type.headers: false
+    streams:
+      application-id: tracking-streams
+      properties:
+        processing.guarantee: at_least_once
+        commit.interval.ms: 1000
+        # Le flux des positions n'attend pas : une position est jointe à l'état de l'expédition connu à cet instant.
+        max.task.idle.ms: 0
+app:
+  mqtt:
+    url: ${MQTT_URL:tcp://localhost:1883}
+  security:
+    # La poignée de main WebSocket est publique ; le jeton est vérifié dans la trame STOMP CONNECT.
+    public-paths: /ws/**

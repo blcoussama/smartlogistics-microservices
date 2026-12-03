@@ -1,0 +1,7 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}

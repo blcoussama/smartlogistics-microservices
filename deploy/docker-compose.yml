@@ -1,0 +1,316 @@
+# SmartLogistics — déploiement complet en local.
+#   docker compose -f deploy/docker-compose.yml up -d --build              (application + infrastructure)
+#   docker compose -f deploy/docker-compose.yml --profile observability up -d   (+ Prometheus et Grafana)
+name: smartlogistics
+
+x-java-service: &java-service
+  restart: unless-stopped
+  mem_limit: 512m
+  environment: &java-env
+    CONFIG_URL: http://config-server:8888
+    EUREKA_URL: http://discovery-server:8761/eureka
+    DB_HOST: postgres
+    KAFKA_BOOTSTRAP: kafka:9092
+    RABBIT_HOST: rabbitmq
+    REDIS_HOST: redis
+    MONGO_HOST: mongo
+    MQTT_URL: tcp://mosquitto:1883
+    MAIL_HOST: mailpit
+    BILLING_GRPC_HOST: billing-service
+    KEYCLOAK_ISSUER: http://localhost:8180/realms/smartlogistics
+    KEYCLOAK_JWKS: http://keycloak:8080/realms/smartlogistics/protocol/openid-connect/certs
+    ZIPKIN_URL: http://zipkin:9411/api/v2/spans
+    ZIPKIN_ENABLED: "true"
+    CORS_ORIGINS: http://localhost:4200
+    TZ: Africa/Casablanca
+  depends_on: &java-deps
+    config-server: { condition: service_healthy }
+    discovery-server: { condition: service_healthy }
+
+x-build: &build
+  context: ..
+  dockerfile: deploy/Dockerfile.service
+
+services:
+  # ───────────────────────────── infrastructure ─────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: smartlogistics
+      POSTGRES_PASSWORD: smartlogistics
+      POSTGRES_DB: smartlogistics
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    ports: [ "5433:5432" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U smartlogistics" ]
+      interval: 5s
+      retries: 20
+
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes: [ "mongo-data:/data/db" ]
+    healthcheck:
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok" ]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: smartlogistics
+      RABBITMQ_DEFAULT_PASS: smartlogistics
+    ports: [ "15672:15672" ]
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      retries: 12
+
+  kafka:
+    image: apache/kafka:4.1.0
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
+    volumes: [ "kafka-data:/var/lib/kafka/data" ]
+    ports: [ "9094:9094" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1" ]
+      interval: 10s
+      retries: 15
+
+  kafka-ui:
+    image: kafbat/kafka-ui:v1.5.1
+    restart: unless-stopped
+    environment:
+      KAFKA_CLUSTERS_0_NAME: smartlogistics
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    ports: [ "8090:8080" ]
+    depends_on:
+      kafka: { condition: service_healthy }
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes: [ "./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" ]
+    ports: [ "1883:1883" ]
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    restart: unless-stopped
+    mem_limit: 1g
+    command: [ "start-dev", "--import-realm" ]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak_db
+      KC_DB_USERNAME: smartlogistics
+      KC_DB_PASSWORD: smartlogistics
+      # Émetteur unique des jetons (vu par le navigateur) ; les services lisent les clés par le réseau interne.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+    volumes: [ "./keycloak/smartlogistics-realm.json:/opt/keycloak/data/import/smartlogistics-realm.json:ro" ]
+    ports: [ "8180:8080" ]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3" ]
+      interval: 10s
+      retries: 30
+      start_period: 30s
+
+  mailpit:
+    image: axllent/mailpit:v1.34
+    restart: unless-stopped
+    ports: [ "8025:8025" ]
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    restart: unless-stopped
+    mem_limit: 512m
+    ports: [ "9411:9411" ]
+
+  # ───────────────────────────── socle Spring Cloud ─────────────────────────────
+  config-server:
+    build: { <<: *build, args: { MODULE: infrastructure/config-server } }
+    image: smartlogistics/config-server:1.0.0
+    restart: unless-stopped
+    mem_limit: 384m
+    environment: { TZ: Africa/Casablanca }
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8888/actuator/health | grep -q UP" ]
+      interval: 10s
+      retries: 20
+      start_period: 20s
+
+  discovery-server:
+    build: { <<: *build, args: { MODULE: infrastructure/discovery-server } }
+    image: smartlogistics/discovery-server:1.0.0
+    restart: unless-stopped
+    mem_limit: 384m
+    environment: { TZ: Africa/Casablanca }
+    ports: [ "8761:8761" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP" ]
+      interval: 10s
+      retries: 20
+      start_period: 20s
+
+  api-gateway:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: infrastructure/api-gateway } }
+    image: smartlogistics/api-gateway:1.0.0
+    ports: [ "8080:8080" ]
+    depends_on:
+      <<: *java-deps
+      redis: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+
+  # ───────────────────────────── microservices métier ─────────────────────────────
+  client-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/client-service } }
+    image: smartlogistics/client-service:1.0.0
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+
+  fleet-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/fleet-service } }
+    image: smartlogistics/fleet-service:1.0.0
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
+  shipment-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/shipment-service } }
+    image: smartlogistics/shipment-service:1.0.0
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  billing-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/billing-service } }
+    image: smartlogistics/billing-service:1.0.0
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  notification-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/notification-service } }
+    image: smartlogistics/notification-service:1.0.0
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  tracking-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/tracking-service } }
+    image: smartlogistics/tracking-service:1.0.0
+    mem_limit: 640m
+    environment:
+      <<: *java-env
+      STREAMS_STATE_DIR: /tmp/kafka-streams
+    depends_on:
+      <<: *java-deps
+      mongo: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+
+  report-service:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: services/report-service } }
+    image: smartlogistics/report-service:1.0.0
+    environment:
+      <<: *java-env
+      REPORTS_DIR: /app/reports-output
+    volumes: [ "reports-output:/app/reports-output" ]
+    depends_on:
+      <<: *java-deps
+      postgres: { condition: service_healthy }
+      kafka: { condition: service_healthy }
+
+  vehicle-simulator:
+    <<: *java-service
+    build: { <<: *build, args: { MODULE: tools/vehicle-simulator } }
+    image: smartlogistics/vehicle-simulator:1.0.0
+    mem_limit: 384m
+    depends_on:
+      <<: *java-deps
+      kafka: { condition: service_healthy }
+      mosquitto: { condition: service_started }
+
+  # ───────────────────────────── interface web ─────────────────────────────
+  frontend:
+    build: { context: ../frontend }
+    image: smartlogistics/frontend:1.0.0
+    restart: unless-stopped
+    ports: [ "4200:80" ]
+    depends_on: [ api-gateway ]
+
+  # ───────────────────────────── observabilité (profil optionnel) ─────────────────────────────
+  prometheus:
+    image: prom/prometheus:v3.5.5
+    profiles: [ "observability" ]
+    volumes: [ "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" ]
+    ports: [ "9091:9090" ]
+
+  grafana:
+    image: grafana/grafana:12.1.10
+    profiles: [ "observability" ]
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/smartlogistics.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: [ "3000:3000" ]
+    depends_on: [ prometheus ]
+
+volumes:
+  postgres-data:
+  mongo-data:
+  kafka-data:
+  reports-output:

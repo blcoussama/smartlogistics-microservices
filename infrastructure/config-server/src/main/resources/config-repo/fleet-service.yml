@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/fleet_db
+app:
+  openapi:
+    description: Flotte (véhicules, chauffeurs, disponibilités mises à jour par les événements Kafka)
