@@ -1,4 +1,4 @@
-# SmartLogistics — déploiement complet en local.
+# SmartLogistics — déploiement complet en local (ports publiés sur 127.0.0.1 uniquement : rien n'est joignable depuis le réseau).
 #   docker compose -f deploy/docker-compose.yml up -d --build              (application + infrastructure)
 #   docker compose -f deploy/docker-compose.yml --profile observability up -d   (+ Prometheus et Grafana)
 name: smartlogistics
@@ -43,7 +43,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
-    ports: [ "5433:5432" ]
+    ports: [ "127.0.0.1:15433:5432" ]
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U smartlogistics" ]
       interval: 5s
@@ -72,7 +72,7 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: smartlogistics
       RABBITMQ_DEFAULT_PASS: smartlogistics
-    ports: [ "15672:15672" ]
+    ports: [ "127.0.0.1:15672:15672" ]
     healthcheck:
       test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
       interval: 10s
@@ -97,7 +97,7 @@ services:
       KAFKA_NUM_PARTITIONS: 3
       KAFKA_HEAP_OPTS: -Xmx512m -Xms256m
     volumes: [ "kafka-data:/var/lib/kafka/data" ]
-    ports: [ "9094:9094" ]
+    ports: [ "127.0.0.1:9094:9094" ]
     healthcheck:
       test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1" ]
       interval: 10s
@@ -109,7 +109,7 @@ services:
     environment:
       KAFKA_CLUSTERS_0_NAME: smartlogistics
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
-    ports: [ "8090:8080" ]
+    ports: [ "127.0.0.1:8090:8080" ]
     depends_on:
       kafka: { condition: service_healthy }
 
@@ -117,7 +117,7 @@ services:
     image: eclipse-mosquitto:2
     restart: unless-stopped
     volumes: [ "./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro" ]
-    ports: [ "1883:1883" ]
+    ports: [ "127.0.0.1:1883:1883" ]
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
@@ -137,7 +137,7 @@ services:
       KC_HTTP_ENABLED: "true"
       KC_HEALTH_ENABLED: "true"
     volumes: [ "./keycloak/smartlogistics-realm.json:/opt/keycloak/data/import/smartlogistics-realm.json:ro" ]
-    ports: [ "8180:8080" ]
+    ports: [ "127.0.0.1:8180:8080" ]
     depends_on:
       postgres: { condition: service_healthy }
     healthcheck:
@@ -149,13 +149,13 @@ services:
   mailpit:
     image: axllent/mailpit:v1.34
     restart: unless-stopped
-    ports: [ "8025:8025" ]
+    ports: [ "127.0.0.1:8025:8025" ]
 
   zipkin:
     image: openzipkin/zipkin:3
     restart: unless-stopped
     mem_limit: 512m
-    ports: [ "9411:9411" ]
+    ports: [ "127.0.0.1:9411:9411" ]
 
   # ───────────────────────────── socle Spring Cloud ─────────────────────────────
   config-server:
@@ -176,7 +176,7 @@ services:
     restart: unless-stopped
     mem_limit: 384m
     environment: { TZ: Africa/Casablanca }
-    ports: [ "8761:8761" ]
+    ports: [ "127.0.0.1:8761:8761" ]
     healthcheck:
       test: [ "CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP" ]
       interval: 10s
@@ -187,7 +187,7 @@ services:
     <<: *java-service
     build: { <<: *build, args: { MODULE: infrastructure/api-gateway } }
     image: smartlogistics/api-gateway:1.0.0
-    ports: [ "8080:8080" ]
+    ports: [ "127.0.0.1:8080:8080" ]
     depends_on:
       <<: *java-deps
       redis: { condition: service_healthy }
@@ -283,7 +283,7 @@ services:
     build: { context: ../frontend }
     image: smartlogistics/frontend:1.0.0
     restart: unless-stopped
-    ports: [ "4200:80" ]
+    ports: [ "127.0.0.1:4200:80" ]
     depends_on: [ api-gateway ]
 
   # ───────────────────────────── observabilité (profil optionnel) ─────────────────────────────
@@ -291,7 +291,7 @@ services:
     image: prom/prometheus:v3.5.5
     profiles: [ "observability" ]
     volumes: [ "./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro" ]
-    ports: [ "9091:9090" ]
+    ports: [ "127.0.0.1:9091:9090" ]
 
   grafana:
     image: grafana/grafana:12.1.10
@@ -306,7 +306,7 @@ services:
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
-    ports: [ "3000:3000" ]
+    ports: [ "127.0.0.1:3000:3000" ]
     depends_on: [ prometheus ]
 
 volumes:
