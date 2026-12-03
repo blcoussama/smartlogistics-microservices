@@ -40,6 +40,12 @@ public final class CurrentUser {
         return token().map(t -> t.getToken().getClaimAsString("email"));
     }
 
+    /** E-mail du compte seulement s'il est vérifié (claim {@code email_verified}) : sert à filtrer des données par adresse. */
+    public static Optional<String> verifiedEmail() {
+        return token().filter(t -> Boolean.TRUE.equals(t.getToken().getClaimAsBoolean("email_verified")))
+                .map(t -> t.getToken().getClaimAsString("email"));
+    }
+
     public static Optional<String> bearer() {
         return token().map(t -> "Bearer " + t.getToken().getTokenValue());
     }
