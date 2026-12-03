@@ -278,6 +278,14 @@ services:
       kafka: { condition: service_healthy }
       mosquitto: { condition: service_started }
 
+  # ───────────────────────────── interface web ─────────────────────────────
+  frontend:
+    build: { context: ../frontend }
+    image: smartlogistics/frontend:1.0.0
+    restart: unless-stopped
+    ports: [ "4200:80" ]
+    depends_on: [ api-gateway ]
+
   # ───────────────────────────── observabilité (profil optionnel) ─────────────────────────────
   prometheus:
     image: prom/prometheus:v3.5.5
