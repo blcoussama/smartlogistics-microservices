@@ -54,6 +54,9 @@ spring:
               filters:
                 - name: CircuitBreaker
                   args: { name: notificationService, fallbackUri: "forward:/fallback/notification-service" }
+            - id: vehicle-simulator
+              uri: lb://vehicle-simulator
+              predicates: [ "Path=/api/simulator/**" ]
             - id: report-service
               uri: lb://report-service
               predicates: [ "Path=/api/reports/**" ]

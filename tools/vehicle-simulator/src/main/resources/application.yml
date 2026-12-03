@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8088}
+spring:
+  application:
+    name: vehicle-simulator
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  kafka:
+    consumer:
+      group-id: vehicle-simulator
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ma.emsi.smartlogistics.events
+        spring.json.value.default.type: ma.emsi.smartlogistics.events.ShipmentEvent
+        spring.json.use.type.headers: false
+app:
+  mqtt:
+    url: ${MQTT_URL:tcp://localhost:1883}
+  simulator:
+    # 1 seconde réelle = 40 secondes simulées : un Tanger → Casablanca (≈ 360 km à 80 km/h) dure ≈ 7 minutes.
+    time-factor: ${SIM_TIME_FACTOR:40}
+    tick-ms: 2000
+    cruise-speed-kmh: 80
