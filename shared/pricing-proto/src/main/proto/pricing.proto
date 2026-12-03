@@ -1,0 +1,33 @@
+// Contrat gRPC du moteur de tarification (billing-service = serveur, shipment-service = client).
+syntax = "proto3";
+
+package smartlogistics.pricing;
+
+option java_multiple_files = true;
+option java_package = "ma.emsi.smartlogistics.pricing.grpc";
+option java_outer_classname = "PricingProto";
+
+service PricingService {
+  // Calcule le prix d'un transport à partir de la distance, du poids et du niveau de service.
+  rpc Quote (QuoteRequest) returns (QuoteResponse);
+}
+
+message QuoteRequest {
+  double distance_km = 1;
+  double weight_kg = 2;
+  string service_level = 3;   // STANDARD | EXPRESS
+  string origin_city = 4;
+  string destination_city = 5;
+}
+
+message QuoteResponse {
+  double base_price = 1;
+  double distance_cost = 2;
+  double weight_cost = 3;
+  double service_surcharge = 4;
+  double total_ht = 5;
+  double tva = 6;
+  double total_ttc = 7;
+  string currency = 8;        // MAD
+  string tariff_version = 9;
+}
