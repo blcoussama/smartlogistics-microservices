@@ -65,7 +65,7 @@ Leaflet.
 Rien d'autre : Java, Maven et Node ne servent qu'au développement, la compilation se fait dans les images Docker.
 
 ```bash
-git clone <url-du-dépôt> smartlogistics
+git clone https://github.com/blcoussama/smartlogistics-microservices.git smartlogistics
 cd smartlogistics
 docker compose -f deploy/docker-compose.yml up -d --build      # 1re fois : ~10 min (compilation + téléchargements)
 ```
