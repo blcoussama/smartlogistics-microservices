@@ -34,6 +34,8 @@ public class GatewaySecurityConfig {
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/fallback/**",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/webjars/**", "/docs/**", "/graphiql", "/ws/**").permitAll()
+                        // Les autres points actuator (refresh, metrics, gateway…) ne sont jamais exposés par le point d'entrée public.
+                        .pathMatchers("/actuator/**").denyAll()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> { }))
                 .build();

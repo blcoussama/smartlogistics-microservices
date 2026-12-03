@@ -75,7 +75,7 @@ public class NotificationService {
             return (trackingNumber == null ? repository.findAll(pageable) : repository.findByTrackingNumber(trackingNumber, pageable))
                     .map(NotificationResponse::of);
         }
-        String email = CurrentUser.email().orElseThrow(() -> new AccessDeniedException("Jeton sans adresse e-mail"));
+        String email = CurrentUser.verifiedEmail().orElseThrow(() -> new AccessDeniedException("Adresse e-mail absente ou non vérifiée"));
         return repository.findByRecipientIgnoreCase(email, pageable).map(NotificationResponse::of);
     }
 
