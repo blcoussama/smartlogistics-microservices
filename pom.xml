@@ -30,6 +30,7 @@
     <module>services/billing-service</module>
     <module>services/notification-service</module>
     <module>services/tracking-service</module>
+    <module>services/report-service</module>
     <module>tools/vehicle-simulator</module>
   </modules>
 
