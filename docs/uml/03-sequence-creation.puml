@@ -1,0 +1,48 @@
+@startuml sequence-creation
+!include _style.iuml
+title Séquence 1 — Création d'une expédition (appels synchrones résilients + publication asynchrone)
+autonumber
+actor "Client" as U
+participant "Angular" as NG
+participant "Keycloak" as KC
+participant "API Gateway" as GW
+participant "shipment-service" as SH
+participant "client-service" as CL
+participant "billing-service\n(serveur gRPC)" as BI
+database "shipments_db" as DB
+queue "Kafka\nshipment.events" as K
+queue "RabbitMQ\nnotifications" as MQ
+participant "notification-service" as NO
+
+U -> NG : formulaire validé (formulaire réactif)
+NG -> KC : jeton valide ? (rafraîchi si besoin)
+NG -> GW : POST /api/shipments\nAuthorization: Bearer JWT
+GW -> GW : vérifie le JWT (clés du realm),\nlimite de débit Redis, circuit breaker
+GW -> SH : lb://shipment-service (Eureka)
+SH -> SH : @PreAuthorize ; clientId forcé\ndepuis le claim client_id
+group Feign + Resilience4J (Retry ×3 autour d'un CircuitBreaker)
+  SH -> CL : GET /api/clients/{id} (jeton relayé)
+  alt client-service répond
+    CL --> SH : client (actif, e-mail)
+  else panne / délai dépassé
+    SH -> SH : repli : client « non vérifié »,\nl'expédition est quand même acceptée
+  end
+end
+group gRPC (HTTP/2, protobuf), délai 5 s, CircuitBreaker
+  SH -> BI : PricingService.Quote(distance, poids, service)\nmétadonnée authorization = JWT
+  alt moteur disponible
+    BI --> SH : HT, TVA, TTC, version de grille
+  else indisponible
+    SH -> SH : repli : tarif provisoire\nESTIMATION_LOCALE
+  end
+end
+SH -> DB : INSERT shipment + historique (transaction)
+SH --> GW : 201 Created (numéro SL-…)
+GW --> NG : 201
+NG --> U : page de détail
+note over SH, K : après le COMMIT seulement\n(@TransactionalEventListener AFTER_COMMIT)
+SH ->> K : SHIPMENT_CREATED (clé = id expédition)
+SH ->> MQ : NotificationMessage (routing key shipment.created)
+MQ ->> NO : Spring Cloud Stream (notify-in-0)
+NO -> NO : e-mail SMTP + journal (idempotent)
+@enduml

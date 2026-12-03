@@ -1,0 +1,62 @@
+@startuml cas-utilisation
+!pragma layout smetana
+!include _style.iuml
+left to right direction
+title SmartLogistics — diagramme de cas d'utilisation
+
+actor "Client\n(expéditeur)" as C
+actor "Répartiteur" as D
+actor "Chauffeur" as R
+actor "Administrateur" as A
+actor "Boîtier GPS\n(simulé)" as G <<système>>
+actor "Planificateur" as P <<temps>>
+A -|> D
+
+rectangle "SmartLogistics" {
+  usecase "S'authentifier (Keycloak, SSO)" as UC0
+  usecase "Demander un devis" as UC1
+  usecase "Créer une expédition" as UC2
+  usecase "Suivre une expédition\nen temps réel (carte, ETA)" as UC3
+  usecase "Annuler une expédition" as UC4
+  usecase "Consulter et télécharger\nses factures (PDF)" as UC5
+  usecase "Recevoir les notifications\n(e-mail)" as UC6
+  usecase "Gérer les clients" as UC7
+  usecase "Affecter véhicule\net chauffeur" as UC8
+  usecase "Superviser la flotte\net la carte en direct" as UC9
+  usecase "Rechercher (filtres, GraphQL)" as UC10
+  usecase "Faire avancer une livraison\n(enlèvement, départ, livraison)" as UC11
+  usecase "Gérer la grille tarifaire" as UC12
+  usecase "Encaisser une facture" as UC13
+  usecase "Générer le rapport quotidien" as UC14
+  usecase "Émettre la position GPS" as UC15
+  usecase "Détecter un risque de retard" as UC16
+  usecase "Émettre la facture\nà la livraison" as UC17
+}
+
+C --> UC1
+C --> UC2
+C --> UC3
+C --> UC4
+C --> UC5
+C --> UC6
+D --> UC2
+D --> UC3
+D --> UC7
+D --> UC8
+D --> UC9
+D --> UC10
+D --> UC11
+R --> UC11
+R --> UC6
+A --> UC12
+A --> UC13
+A --> UC14
+G --> UC15
+P --> UC14
+UC2 ..> UC1 : <<include>>
+UC2 ..> UC0 : <<include>>
+UC16 ..> UC15 : <<extend>>
+UC16 ..> UC6 : <<include>>
+UC17 ..> UC11 : <<extend>>\n(statut DELIVERED)
+UC17 ..> UC6 : <<include>>
+@enduml

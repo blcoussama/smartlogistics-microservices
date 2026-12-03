@@ -1,0 +1,268 @@
+(node:31263) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+SmartLogistics — API (via la Gateway)
+
+❏ 0 · Authentification (Keycloak, OpenID Connect)
+↳ Jeton admin
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.53kB, 372ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+↳ Jeton dispatcher
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.56kB, 1178ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+↳ Jeton client1
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.57kB, 237ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+↳ Jeton client2
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.57kB, 1215ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+↳ Jeton driver1
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.55kB, 276ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+↳ Jeton driver2
+  POST http://localhost:8180/realms/smartlogistics/protocol/openid-connect/token [200 OK, 2.55kB, 225ms]
+  ✓  HTTP 200
+  ✓  jeton JWT reçu
+  ┌
+  │ `Using "atob" is deprecated. Use "require('atob')" ins
+  │ tead.`
+  └
+  ✓  rôles du realm présents
+
+❏ 1 · Sécurité de la Gateway
+↳ Sans jeton → 401
+  GET http://localhost:8080/api/shipments [401 Unauthorized, 363B, 21ms]
+  ✓  HTTP 401
+
+↳ Jeton falsifié → 401
+  GET http://localhost:8080/api/shipments [401 Unauthorized, 496B, 16ms]
+  ✓  HTTP 401
+
+↳ Client → liste de tous les clients interdite (403)
+  GET http://localhost:8080/api/clients [403 Forbidden, 753B, 160ms]
+  ✓  HTTP 403
+
+❏ 2 · Clients (client-service)
+↳ Lister les clients (répartiteur)
+  GET http://localhost:8080/api/clients?size=50 [200 OK, 3.01kB, 260ms]
+  ✓  HTTP 200
+  ✓  8 clients ou plus
+
+↳ Mon entreprise (client1)
+  GET http://localhost:8080/api/clients/me [200 OK, 797B, 40ms]
+  ✓  HTTP 200
+  ✓  client1 = Atlas Textiles
+
+↳ Créer un client (répartiteur)
+  POST http://localhost:8080/api/clients [201 Created, 805B, 390ms]
+  ✓  HTTP 201
+  ✓  code client attribué
+
+↳ Validation : e-mail invalide → 400 (ProblemDetail)
+  POST http://localhost:8080/api/clients [400 Bad Request, 795B, 71ms]
+  ✓  HTTP 400
+  ✓  erreur sur le champ email
+
+❏ 3 · Flotte (fleet-service)
+↳ Véhicules disponibles
+  GET http://localhost:8080/api/fleet/vehicles?status=AVAILABLE [200 OK, 1.33kB, 343ms]
+  ✓  HTTP 200
+  ✓  au moins un véhicule disponible de 500 kg ou plus
+
+↳ Chauffeurs disponibles
+  GET http://localhost:8080/api/fleet/drivers?status=AVAILABLE [200 OK, 1.61kB, 53ms]
+  ✓  HTTP 200
+  ✓  au moins un chauffeur disponible
+
+↳ Statistiques de flotte
+  GET http://localhost:8080/api/fleet/stats [200 OK, 642B, 80ms]
+  ✓  HTTP 200
+
+❏ 4 · Expéditions (Feign + Resilience4J, gRPC, Kafka, RabbitMQ)
+↳ Villes desservies
+  GET http://localhost:8080/api/shipments/cities [200 OK, 1.3kB, 49ms]
+  ✓  HTTP 200
+  ✓  12 villes
+
+↳ Devis (moteur de tarification gRPC)
+  POST http://localhost:8080/api/shipments/quote [200 OK, 752B, 82ms]
+  ✓  HTTP 200
+  ✓  prix calculé par gRPC (billing-service)
+  ✓  TTC = HT + TVA
+
+↳ Créer une expédition (client1)
+  POST http://localhost:8080/api/shipments [201 Created, 1.29kB, 105ms]
+  ✓  HTTP 201
+  ✓  statut CREATED
+  ✓  client vérifié par Feign
+  ✓  numéro de suivi
+
+↳ Un autre client ne peut pas la lire (403)
+  GET http://localhost:8080/api/shipments/8 [403 Forbidden, 757B, 58ms]
+  ✓  HTTP 403
+
+↳ Machine à états : CREATED → DELIVERED refusé (409)
+  POST http://localhost:8080/api/shipments/8/status [409 Conflict, 769B, 38ms]
+  ✓  HTTP 409
+
+↳ Affecter véhicule et chauffeur (répartiteur)
+  POST http://localhost:8080/api/shipments/8/assign [200 OK, 1.4kB, 102ms]
+  ✓  HTTP 200
+  ✓  statut ASSIGNED
+
+↳ Véhicule passé « en mission » (événement Kafka → fleet-service)
+  GET http://localhost:8080/api/fleet/vehicles/7 [200 OK, 682B, 56ms]
+  ✓  HTTP 200
+  ✓  ON_MISSION
+
+↳ Un chauffeur non affecté ne peut pas la faire avancer (403)
+  POST http://localhost:8080/api/shipments/8/status [403 Forbidden, 764B, 58ms]
+  ✓  HTTP 403 (ou 200 si driver2 est le chauffeur affecté)
+
+↳ Enlèvement (PICKED_UP)
+  POST http://localhost:8080/api/shipments/8/status [200 OK, 1.51kB, 65ms]
+  ✓  HTTP 200 ou déjà enlevée (409)
+
+↳ Départ (IN_TRANSIT)
+  POST http://localhost:8080/api/shipments/8/status [200 OK, 1.61kB, 85ms]
+  ✓  HTTP 200
+
+↳ Recherche GraphQL (expéditions en route)
+  POST http://localhost:8080/graphql [200 OK, 892B, 1015ms]
+  ✓  HTTP 200
+  ✓  notre expédition est en route
+
+↳ Retrouver par numéro de suivi
+  GET http://localhost:8080/api/shipments/track/SL-2026-000008 [200 OK, 1.61kB, 95ms]
+  ✓  HTTP 200
+  ✓  historique de 4 étapes
+
+❏ 5 · Suivi temps réel (MQTT → Kafka Streams → MongoDB)
+↳ Expéditions en route (requête interactive Kafka Streams)
+  GET http://localhost:8080/api/tracking/live [200 OK, 1.82kB, 857ms]
+  ✓  HTTP 200
+  ✓  notre expédition reçoit des positions GPS
+
+↳ Trajet parcouru (historique MongoDB, client propriétaire)
+  GET http://localhost:8080/api/tracking/shipments/8/positions [200 OK, 1.95kB, 260ms]
+  ✓  HTTP 200
+  ✓  au moins une position
+
+↳ Livraison (DELIVERED)
+  POST http://localhost:8080/api/shipments/8/status [200 OK, 1.75kB, 57ms]
+  ✓  HTTP 200
+  ✓  date de livraison
+
+❏ 6 · Facturation (gRPC, Kafka, PDF)
+↳ Grille tarifaire active
+  GET http://localhost:8080/api/billing/tariff [200 OK, 776B, 52ms]
+  ✓  HTTP 200
+
+↳ Simulation de prix (répartiteur)
+  POST http://localhost:8080/api/billing/simulate [200 OK, 686B, 208ms]
+  ✓  HTTP 200
+
+↳ Facture émise à la livraison (client1)
+  GET http://localhost:8080/api/billing/invoices [200 OK, 1.23kB, 55ms]
+  ✓  HTTP 200
+  ✓  facture de notre expédition
+  ✓  numéro FAC-
+
+↳ Télécharger la facture PDF
+  GET http://localhost:8080/api/billing/invoices/2/pdf [200 OK, 2.19kB, 742ms]
+  ✓  HTTP 200
+  ✓  application/pdf
+
+↳ Un autre client ne peut pas la lire (403)
+  GET http://localhost:8080/api/billing/invoices/2 [403 Forbidden, 764B, 71ms]
+  ✓  HTTP 403
+
+↳ Modifier la grille : réservé à l'ADMIN (403)
+  PUT http://localhost:8080/api/billing/tariff [403 Forbidden, 760B, 73ms]
+  ✓  HTTP 403
+
+❏ 7 · Notifications (RabbitMQ / Kafka → e-mail)
+↳ Mes notifications (client1)
+  GET http://localhost:8080/api/notifications [200 OK, 5.05kB, 1121ms]
+  ✓  HTTP 200
+  ✓  e-mails de création, affectation, enlèvement, départ, livraison et facture
+
+↳ Statistiques d'envoi
+  GET http://localhost:8080/api/notifications/stats [200 OK, 732B, 128ms]
+  ✓  HTTP 200
+  ✓  aucun échec SMTP
+
+❏ 8 · Rapports (Spring Batch)
+↳ Lancer le job du jour (ADMIN)
+  POST http://localhost:8080/api/reports/daily/run [200 OK, 870B, 1349ms]
+  ✓  HTTP 200
+  ✓  job COMPLETED
+  ✓  2 étapes
+
+↳ Rapports quotidiens
+  GET http://localhost:8080/api/reports/daily [200 OK, 798B, 55ms]
+  ✓  HTTP 200
+
+↳ Historique des exécutions
+  GET http://localhost:8080/api/reports/executions [200 OK, 866B, 77ms]
+  ✓  HTTP 200
+
+↳ Lancer le job : interdit au répartiteur (403)
+  POST http://localhost:8080/api/reports/daily/run [403 Forbidden, 763B, 70ms]
+  ✓  HTTP 403
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                  43 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                  43 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   6 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                  81 │                  0 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 28.7s                                          │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 39.07kB (approx)                              │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 277ms [min: 16ms, max: 1349ms, s.d.: 369ms] │
+└────────────────────────────────────────────────────────────────────┘

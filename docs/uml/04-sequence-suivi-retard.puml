@@ -1,0 +1,34 @@
+@startuml sequence-suivi
+!include _style.iuml
+title Séquence 2 — Suivi GPS temps réel et détection d'un risque de retard (IoT + streaming)
+autonumber
+participant "Boîtier GPS\n(vehicle-simulator)" as GPS
+queue "Mosquitto\nMQTT" as MQTT
+participant "tracking-service\nSpring Integration" as TI
+queue "Kafka\ntracking.positions" as KP
+participant "tracking-service\nKafka Streams" as KS
+queue "Kafka\nshipment.events\n(KTable)" as KE
+queue "Kafka\ntracking.live" as KL
+queue "Kafka\ntracking.alerts" as KA
+database "MongoDB" as MG
+participant "Angular\n(carte Leaflet)" as NG
+participant "shipment-service" as SH
+participant "notification-service" as NO
+
+GPS -> MQTT : PUBLISH slg/vehicles/3/gps (QoS 1)\n{lat, lng, speedKmh, timestamp}
+MQTT -> TI : abonnement slg/vehicles/+/gps
+TI ->> KP : PositionEvent (clé = id expédition)
+KP -> KS : flux des positions
+KE -> KS : dernier état de l'expédition\n(destination, heure prévue, statut)
+KS -> KS : jointure flux × table\nETA = distance restante ÷ vitesse\nretard = ETA − heure prévue
+KS ->> KL : LiveStatus (position enrichie)
+KL -> TI : @KafkaListener
+TI -> MG : historique des positions
+TI -> NG : STOMP /topic/shipments/{id}\n(WebSocket authentifié par JWT)
+alt retard > 15 min et 1re alerte (state store « alerted-shipments »)
+  KS ->> KA : TrackingAlert DELAY_RISK (id déterministe delay-{id})
+  KA ->> SH : @KafkaListener → expédition « en retard »\n+ historique + SHIPMENT_DELAYED
+  KA ->> NO : Spring Cloud Stream (delayAlert-in-0, binder Kafka)
+  NO -> NO : e-mail « risque de retard » au client
+end
+@enduml
