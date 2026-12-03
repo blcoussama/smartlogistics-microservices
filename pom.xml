@@ -28,6 +28,7 @@
     <module>services/fleet-service</module>
     <module>services/shipment-service</module>
     <module>services/billing-service</module>
+    <module>services/notification-service</module>
   </modules>
 
   <properties>
