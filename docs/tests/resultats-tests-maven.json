@@ -1,0 +1,370 @@
+[
+ {
+  "module": "services/billing-service",
+  "type": "intégration",
+  "classe": "BillingFlowIT",
+  "test": "deliveredShipmentProducesOneInvoiceAndANotification",
+  "temps_s": 3.76,
+  "statut": "OK"
+ },
+ {
+  "module": "services/billing-service",
+  "type": "intégration",
+  "classe": "BillingFlowIT",
+  "test": "grpcQuoteUsesTheActiveTariffAndFollowsItsChanges",
+  "temps_s": 1.12,
+  "statut": "OK"
+ },
+ {
+  "module": "services/billing-service",
+  "type": "unitaire",
+  "classe": "PricingEngineTest",
+  "test": "shortDistanceStandard",
+  "temps_s": 0.14,
+  "statut": "OK"
+ },
+ {
+  "module": "services/billing-service",
+  "type": "unitaire",
+  "classe": "PricingEngineTest",
+  "test": "expressAddsSurcharge",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/billing-service",
+  "type": "unitaire",
+  "classe": "PricingEngineTest",
+  "test": "rejectsInvalidInput",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/billing-service",
+  "type": "unitaire",
+  "classe": "PricingEngineTest",
+  "test": "longDistanceIsDegressive",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "intégration",
+  "classe": "ClientControllerIT",
+  "test": "dispatcherListsSeededClients",
+  "temps_s": 1.29,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "intégration",
+  "classe": "ClientControllerIT",
+  "test": "anonymousRequestIsRejected",
+  "temps_s": 0.04,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "intégration",
+  "classe": "ClientControllerIT",
+  "test": "invalidPayloadReturnsProblemDetailWithFieldErrors",
+  "temps_s": 0.28,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "intégration",
+  "classe": "ClientControllerIT",
+  "test": "clientRoleCannotListAllClients",
+  "temps_s": 0.04,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "intégration",
+  "classe": "ClientControllerIT",
+  "test": "adminCreatesClient",
+  "temps_s": 0.25,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "unitaire",
+  "classe": "ClientServiceTest",
+  "test": "createGeneratesSequentialCodeAndLowercasesEmail",
+  "temps_s": 2.8,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "unitaire",
+  "classe": "ClientServiceTest",
+  "test": "createRejectsDuplicateEmail",
+  "temps_s": 0.04,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "unitaire",
+  "classe": "ClientServiceTest",
+  "test": "deactivateClient",
+  "temps_s": 0.02,
+  "statut": "OK"
+ },
+ {
+  "module": "services/client-service",
+  "type": "unitaire",
+  "classe": "ClientServiceTest",
+  "test": "getUnknownClientThrowsNotFound",
+  "temps_s": 0.02,
+  "statut": "OK"
+ },
+ {
+  "module": "services/fleet-service",
+  "type": "intégration",
+  "classe": "FleetKafkaIT",
+  "test": "assignmentThenDeliveryUpdatesFleetAvailability",
+  "temps_s": 3.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/fleet-service",
+  "type": "unitaire",
+  "classe": "FleetServiceTest",
+  "test": "vehicleOnMissionCannotGoToMaintenance",
+  "temps_s": 4.96,
+  "statut": "OK"
+ },
+ {
+  "module": "services/fleet-service",
+  "type": "unitaire",
+  "classe": "FleetServiceTest",
+  "test": "endMissionOnlyFreesTheVehicleOfThatShipment",
+  "temps_s": 0.02,
+  "statut": "OK"
+ },
+ {
+  "module": "services/fleet-service",
+  "type": "unitaire",
+  "classe": "FleetServiceTest",
+  "test": "missionStatusCannotBeSetByHand",
+  "temps_s": 0.02,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "intégration",
+  "classe": "NotificationFlowIT",
+  "test": "kafkaDelayAlertIsNotified",
+  "temps_s": 4.3,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "intégration",
+  "classe": "NotificationFlowIT",
+  "test": "invalidMessageEndsInTheDeadLetterQueue",
+  "temps_s": 1.82,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "intégration",
+  "classe": "NotificationFlowIT",
+  "test": "rabbitMessageBecomesARealEmail",
+  "temps_s": 1.04,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "unitaire",
+  "classe": "NotificationServiceTest",
+  "test": "alreadyProcessedMessageIsIgnored",
+  "temps_s": 0.21,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "unitaire",
+  "classe": "NotificationServiceTest",
+  "test": "invalidMessageIsRejectedSoTheBinderCanDeadLetterIt",
+  "temps_s": 0.17,
+  "statut": "OK"
+ },
+ {
+  "module": "services/notification-service",
+  "type": "unitaire",
+  "classe": "NotificationServiceTest",
+  "test": "smtpFailureIsRecordedAsFailed",
+  "temps_s": 0.04,
+  "statut": "OK"
+ },
+ {
+  "module": "services/report-service",
+  "type": "intégration",
+  "classe": "ReportFlowIT",
+  "test": "eventsAreProjectedThenTheBatchJobProducesTheDailyReport",
+  "temps_s": 5.55,
+  "statut": "OK"
+ },
+ {
+  "module": "services/report-service",
+  "type": "unitaire",
+  "classe": "PunctualityProcessorTest",
+  "test": "classifiesEachShipment",
+  "temps_s": 0.2,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "intégration",
+  "classe": "ShipmentFlowIT",
+  "test": "createAssignAndPublishEvents",
+  "temps_s": 3.63,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "intégration",
+  "classe": "ShipmentFlowIT",
+  "test": "unavailableVehicleIsRefused",
+  "temps_s": 0.19,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "intégration",
+  "classe": "ShipmentFlowIT",
+  "test": "clientServiceDownTriggersRetryThenFallback",
+  "temps_s": 0.74,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "intégration",
+  "classe": "ShipmentFlowIT",
+  "test": "graphQlSearchFiltersByStatus",
+  "temps_s": 0.61,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "intégration",
+  "classe": "ShipmentFlowIT",
+  "test": "circuitOpensAfterRepeatedFailures",
+  "temps_s": 1.05,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "unitaire",
+  "classe": "ShipmentDomainTest",
+  "test": "sameOriginAndDestinationIsRejected",
+  "temps_s": 0.17,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "unitaire",
+  "classe": "ShipmentDomainTest",
+  "test": "lifecycleFollowsTheStateMachine",
+  "temps_s": 0.03,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "unitaire",
+  "classe": "ShipmentDomainTest",
+  "test": "roadDistanceTangerCasablancaIsRealistic",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "unitaire",
+  "classe": "ShipmentDomainTest",
+  "test": "lateDeliveryIsFlaggedAsDelayed",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/shipment-service",
+  "type": "unitaire",
+  "classe": "ShipmentDomainTest",
+  "test": "cannotSkipSteps",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "intégration",
+  "classe": "TrackingFlowIT",
+  "test": "gpsOverMqttFlowsToMongoAndRaisesADelayAlert",
+  "temps_s": 4.39,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "EtaCalculatorTest",
+  "test": "stoppedVehicleUsesTheMinimumSpeed",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "EtaCalculatorTest",
+  "test": "etaFromRemainingDistanceAndSpeed",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "EtaCalculatorTest",
+  "test": "lateEtaRaisesDelayRisk",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "EtaCalculatorTest",
+  "test": "noAlertWhenTheShipmentIsNotOnTheRoad",
+  "temps_s": 0.01,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "TrackingTopologyTest",
+  "test": "positionsAreEnrichedAndOneAlertIsRaisedPerShipment",
+  "temps_s": 2.6,
+  "statut": "OK"
+ },
+ {
+  "module": "services/tracking-service",
+  "type": "unitaire",
+  "classe": "TrackingTopologyTest",
+  "test": "onTimeShipmentRaisesNoAlert",
+  "temps_s": 0.44,
+  "statut": "OK"
+ },
+ {
+  "module": "tools/vehicle-simulator",
+  "type": "unitaire",
+  "classe": "TripTest",
+  "test": "vehicleMovesTowardsTheDestinationThenStops",
+  "temps_s": 0.19,
+  "statut": "OK"
+ },
+ {
+  "module": "tools/vehicle-simulator",
+  "type": "unitaire",
+  "classe": "TripTest",
+  "test": "registryFollowsShipmentEvents",
+  "temps_s": 0.2,
+  "statut": "OK"
+ }
+]
