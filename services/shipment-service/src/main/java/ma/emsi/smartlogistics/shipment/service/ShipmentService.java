@@ -54,6 +54,8 @@ public class ShipmentService {
 
     private static final Logger log = LoggerFactory.getLogger(ShipmentService.class);
     private static final ZoneId ZONE = ZoneId.of("Africa/Casablanca");
+    private static final java.time.format.DateTimeFormatter HOUR =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM à HH:mm", java.util.Locale.FRANCE).withZone(ZONE);
     /** Vitesse moyenne retenue pour estimer la durée de transport. */
     static final double AVERAGE_SPEED_KMH = 65.0;
     private static final Set<ShipmentStatus> DRIVER_TARGETS = EnumSet.of(ShipmentStatus.PICKED_UP, ShipmentStatus.IN_TRANSIT,
@@ -173,8 +175,8 @@ public class ShipmentService {
     public void onDelayAlert(TrackingAlert alert) {
         repository.findById(alert.shipmentId()).ifPresent(s -> {
             if (!s.isDelayed() && s.getStatus().isActive()) {
-                s.markDelayRisk("Risque de retard : arrivée estimée %s, soit %d min après l'heure prévue"
-                        .formatted(alert.estimatedArrival(), alert.delayMinutes()));
+                s.markDelayRisk("Risque de retard : arrivée estimée le %s, soit %d min après l'heure prévue"
+                        .formatted(HOUR.format(alert.estimatedArrival()), alert.delayMinutes()));
                 publish(s, ShipmentEvent.DELAYED);
                 log.warn("Expédition {} signalée en retard ({} min)", s.getTrackingNumber(), alert.delayMinutes());
             }
