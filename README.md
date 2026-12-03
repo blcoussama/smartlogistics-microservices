@@ -19,10 +19,11 @@ rapport d'activité.
 2. [Technologies](#technologies)
 3. [Démarrer sur une nouvelle machine](#démarrer-sur-une-nouvelle-machine)
 4. [Comptes et adresses](#comptes-et-adresses)
-5. [Scénario de démonstration](#scénario-de-démonstration)
-6. [Tests](#tests)
-7. [Structure du dépôt](#structure-du-dépôt)
-8. [Documentation](#documentation)
+5. [Sécurité](#sécurité)
+6. [Scénario de démonstration](#scénario-de-démonstration)
+7. [Tests](#tests)
+8. [Structure du dépôt](#structure-du-dépôt)
+9. [Documentation](#documentation)
 
 ## Architecture
 
@@ -116,6 +117,24 @@ Comptes et données **fictifs** (domaines `example.com`), réservés à la démo
 | Mailpit (e-mails envoyés) | http://localhost:8025 |
 | Zipkin (traces distribuées) | http://localhost:9411 |
 | Grafana (profil observability) | http://localhost:3000 |
+
+## Sécurité
+
+**Ce qui est en place** : authentification Keycloak (OpenID Connect, code + PKCE), jeton JWT vérifié par la Gateway **et**
+par chaque service, droits par rôle (`@PreAuthorize`) et contrôles de propriété (un client ne voit que ses données, un
+chauffeur que ses livraisons), jeton relayé en Feign, gRPC et WebSocket, attributs `client_id` / `driver_id` et adresse
+e-mail modifiables par l'administrateur seulement, limitation de débit (Redis), points `actuator` sensibles réservés,
+ports Docker publiés sur `127.0.0.1` uniquement, conteneurs Java sans droits root, mises à jour de dépendances suivies
+par Dependabot.
+
+**Configuration de démonstration — à ne pas exposer telle quelle sur Internet** : mots de passe fictifs écrits dans
+`deploy/` (comptes de démo, PostgreSQL, RabbitMQ, console Keycloak `admin`/`admin`, Grafana), Keycloak en mode `start-dev`
+sans HTTPS, brokers (Kafka, RabbitMQ, MQTT anonyme, Redis, MongoDB) sans authentification ni TLS sur le réseau Docker
+interne, client Keycloak `smartlogistics-postman` autorisant la connexion par mot de passe (tests automatisés), Swagger,
+GraphiQL et métriques Prometheus accessibles sans jeton. Pour une mise en production : secrets dans un coffre (variables
+d'environnement, Vault…), TLS partout, Keycloak en mode `start`, brokers authentifiés, client de test supprimé.
+
+Signaler un problème : ouvrir une *issue* sur le dépôt.
 
 ## Scénario de démonstration
 

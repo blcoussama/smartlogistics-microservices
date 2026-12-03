@@ -114,14 +114,18 @@ class NotificationFlowIT {
         assertThat(mail.path("To").get(0).path("Address").asText()).isEqualTo("contact@atlas.example.com");
 
         // Un client ne voit que ses notifications (claim email du jeton).
-        mvc.perform(get("/api/notifications").with(jwt().jwt(j -> j.claim("email", "contact@atlas.example.com"))
+        mvc.perform(get("/api/notifications").with(jwt().jwt(j -> j.claim("email", "contact@atlas.example.com").claim("email_verified", true))
                         .authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].status").value("SENT"))
                 .andExpect(jsonPath("$.content[0].trackingNumber").value("SL-2026-000001"));
-        mvc.perform(get("/api/notifications").with(jwt().jwt(j -> j.claim("email", "autre@example.com"))
+        mvc.perform(get("/api/notifications").with(jwt().jwt(j -> j.claim("email", "autre@example.com").claim("email_verified", true))
                         .authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
                 .andExpect(jsonPath("$.content.length()").value(0));
+        // Adresse non vérifiée (par exemple modifiée par l'utilisateur) : refus, pour ne pas lire les e-mails d'un autre client.
+        mvc.perform(get("/api/notifications").with(jwt().jwt(j -> j.claim("email", "contact@atlas.example.com").claim("email_verified", false))
+                        .authorities(new SimpleGrantedAuthority("ROLE_CLIENT"))))
+                .andExpect(status().isForbidden());
     }
 
     @Test
