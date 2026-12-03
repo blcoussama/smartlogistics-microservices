@@ -33,7 +33,7 @@ public class PricingGateway {
 
     @CircuitBreaker(name = "pricingService", fallbackMethod = "localEstimate")
     public Quote quote(double distanceKm, double weightKg, String serviceLevel, String origin, String destination) {
-        QuoteResponse r = stub.withDeadlineAfter(2, TimeUnit.SECONDS).quote(QuoteRequest.newBuilder()
+        QuoteResponse r = stub.withDeadlineAfter(5, TimeUnit.SECONDS).quote(QuoteRequest.newBuilder()
                 .setDistanceKm(distanceKm).setWeightKg(weightKg).setServiceLevel(serviceLevel)
                 .setOriginCity(origin).setDestinationCity(destination).build());
         return new Quote(money(r.getTotalHt()), money(r.getTva()), money(r.getTotalTtc()), "GRPC", r.getTariffVersion());

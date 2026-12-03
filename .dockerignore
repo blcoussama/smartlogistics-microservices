@@ -1,0 +1,11 @@
+**/target/
+**/node_modules/
+frontend/dist/
+frontend/.angular/
+.git/
+.idea/
+.vscode/
+reports-output/
+docs/
+postman/
+*.log
