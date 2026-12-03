@@ -164,8 +164,16 @@ fusionnées en `--no-ff`).
 
 ## Documentation
 
-Dans `docs/` : cahier des charges, dossier de conception UML, documentation technique, rapport de tests, présentation.
-Diagrammes sources dans `docs/uml/*.puml` (PlantUML).
+| Livrable | Fichier |
+|---|---|
+| Cahier des charges | `docs/livrables/01_Cahier_des_charges_SmartLogistics_BELCADI_Oussama.pdf` |
+| Dossier de conception UML (+ justification du découpage) | `docs/livrables/02_Dossier_conception_UML_SmartLogistics_BELCADI_Oussama.pdf` |
+| Documentation technique et guide d'installation | `docs/livrables/03_Documentation_technique_SmartLogistics_BELCADI_Oussama.pdf` |
+| Rapport de tests | `docs/livrables/04_Rapport_de_tests_SmartLogistics_BELCADI_Oussama.pdf` |
+| Présentation de soutenance | `docs/livrables/05_Presentation_SmartLogistics_BELCADI_Oussama.pptx` |
+| Collection Postman | `postman/` (rapport Newman : `docs/tests/newman/newman-report.html`) |
+
+Diagrammes sources dans `docs/uml/*.puml` (PlantUML), captures dans `docs/images/`.
 
 ---
 Projet académique — données fictives.
