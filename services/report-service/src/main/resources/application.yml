@@ -1,0 +1,25 @@
+server:
+  port: ${SERVER_PORT:8087}
+spring:
+  application:
+    name: report-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:8888}
+  batch:
+    job:
+      enabled: false          # le job est lancé par le planificateur ou par l'API, pas au démarrage
+    jdbc:
+      initialize-schema: always
+  kafka:
+    consumer:
+      group-id: report-service
+      auto-offset-reset: earliest
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ma.emsi.smartlogistics.events
+        spring.json.value.default.type: ma.emsi.smartlogistics.events.ShipmentEvent
+        spring.json.use.type.headers: false
+app:
+  reports:
+    dir: ${REPORTS_DIR:./reports-output}
+    cron: "0 5 0 * * *"
