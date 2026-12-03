@@ -33,7 +33,7 @@ public class GatewaySecurityConfig {
                 .authorizeExchange(ex -> ex
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/fallback/**",
-                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/webjars/**", "/ws/**").permitAll()
+                                "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/webjars/**", "/docs/**", "/graphiql", "/ws/**").permitAll()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> { }))
                 .build();
