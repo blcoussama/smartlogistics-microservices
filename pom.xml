@@ -44,7 +44,7 @@
     <protobuf-java.version>4.32.1</protobuf-java.version>
     <os-maven-plugin.version>1.7.1</os-maven-plugin.version>
     <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
-    <openpdf.version>2.4.1</openpdf.version>
+    <openpdf.version>3.0.7</openpdf.version>
     <paho.version>1.2.5</paho.version>
   </properties>
 
