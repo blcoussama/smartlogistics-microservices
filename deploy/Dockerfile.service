@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Image générique d'un microservice Java (MODULE = chemin du module Maven, ex. services/shipment-service).
 # Étape 1 identique pour tous les services : BuildKit la construit une seule fois et la partage (cache).
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY pom.xml ./
 COPY shared/ shared/
