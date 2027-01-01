@@ -11,7 +11,7 @@ COPY tools/ tools/
 RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -q -B package -DskipTests
 
 # Étape 2 : image d'exécution minimale (JRE Alpine), utilisateur non root.
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 ARG MODULE
 # libstdc++ : requis par la bibliothèque native de RocksDB (state stores Kafka Streams) sous Alpine (musl).
 RUN apk add --no-cache libstdc++ && addgroup -S app && adduser -S app -G app && mkdir -p /app/reports-output && chown -R app:app /app
